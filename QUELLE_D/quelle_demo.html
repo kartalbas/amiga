@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUELLE - Amiga Klassiker (Browser-Port)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg0: #06070c; --bg1: #10131f; --panel: rgba(18,22,36,0.86);
+    --panel-border: #28304a; --gold: #ffd23f; --cyan: #5fe3ff;
+    --text: #d9dfec; --muted: #8f9ab5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif; color: var(--text);
+    background: radial-gradient(ellipse 80% 55% at 50% -5%, #1d2440 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 85% 100%, #2a1420 0%, transparent 70%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+    background-attachment: fixed; user-select: none; -webkit-user-select: none;
+  }
+  header { width: 100%; padding: 18px 16px 8px; text-align: center; }
+  .eyebrow {
+    display: inline-block; font-family: "Courier New", Courier, monospace;
+    font-size: 11px; letter-spacing: 3px; color: var(--cyan);
+    border: 1px solid rgba(95,227,255,0.35); background: rgba(95,227,255,0.07);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0; font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+    font-size: clamp(32px, 6vw, 60px); font-weight: 900; letter-spacing: 5px;
+    line-height: 1; color: var(--gold);
+    text-shadow: 0 2px 0 #d86a00, 0 4px 0 #a33d00, 0 6px 0 #4a1800, 0 10px 24px rgba(0,0,0,0.85);
+  }
+  header .sub { margin-top: 9px; font-size: 12px; letter-spacing: 1.5px; color: var(--muted); }
+  #cabinet {
+    width: min(96vw, 1000px); margin: 6px auto 0; padding: 14px; border-radius: 20px;
+    background: linear-gradient(160deg, #242b42 0%, #121625 45%, #0a0d17 100%);
+    border: 1px solid #384263;
+    box-shadow: 0 0 0 1px #05060a, 0 18px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  #stage {
+    position: relative; line-height: 0; border-radius: 10px; padding: 4px;
+    background: #020308; box-shadow: inset 0 0 0 2px #000, inset 0 0 28px rgba(0,0,0,0.9);
+  }
+  canvas {
+    display: block; width: 100%; height: auto; background: #000; border-radius: 4px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  #hint {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 1px; color: #fff; padding: 6px 14px;
+    border-radius: 999px; background: rgba(0,0,0,0.62); border: 1px solid rgba(255,255,255,0.2);
+    white-space: nowrap; pointer-events: none;
+  }
+  #info {
+    width: min(96vw, 1000px); margin: 14px auto 0; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold);
+  }
+  .card.cyan h2 { color: var(--cyan); }
+  .card p, .card li { font-size: 12.5px; line-height: 1.55; color: #b9c2d8; margin: 0 0 6px; }
+  .card ul { margin: 0; padding-left: 16px; }
+  footer { padding: 16px 16px 22px; font-size: 11px; color: #5f6b88; text-align: center; letter-spacing: 0.4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">AMIGA · 1990 · MEHMET KARTALBAS</div>
+  <h1>QUELLE</h1>
+  <div class="sub">Quelle Demo · Originalgetreuer Effekt-Port mit selbst erzeugten Daten</div>
+</header>
+<div id="cabinet">
+  <div id="stage">
+    <canvas id="screen" width="320" height="256"></canvas>
+    <div id="hint">Klicken oder Taste dr&uuml;cken, um Sound zu aktivieren</div>
+  </div>
+</div>
+<div id="info">
+  <section class="card "><h2>Über das Demo</h2><p>Quelle-Demo im Dual-Playfield-Modus: QUELLE-Logo, 25 Pixel hoher Scrolltext, MEHMET-Schriftzug, LOGON-Grafik, sechs Cookie-Cut-Bobs, scrollende Copper-Farbb&auml;nder und Paletten-Blending. Die fehlende <code>data.murks</code> wurde mit eigenen Grafiken, Bobs und eigenem Soundtrack neu erzeugt.</p></section>
+  <section class="card cyan"><h2>Effekte</h2><p>6 Bitplanes als zwei 3-Bitplane-Playfields, horizontale COLOR00-Farbb&auml;nder aus der Copper-Liste, zeilenweiser COLOR07-Farbverlauf, KOPF-/HOPPER-Vertikal-Effekt, Bob-Animation per Blitter-Cookie-Cut ($CA) und BLEND_OUT/BLEND_IN-Palettenwechsel.</p></section>
+  <section class="card "><h2>Original</h2><p>QUELLE_D &middot; Amiga 500 &middot; 1990 &middot; MEHMET KARTALBAS. Portierung als einzelne HTML-Datei mit selbst erzeugten Ersatzdaten.</p></section>
+</div>
+<footer>QUELLE_D &copy; 1990 · Portierung als einzelne HTML-Datei · Fehlende data.murks selbst erzeugt</footer>
+<script>
+// ---------------------------------------------------------------------------
+// Minimal Amiga demo runtime: chip memory, copper interpreter, blitter, audio
+// ---------------------------------------------------------------------------
+'use strict';
+const PAL_CLOCK = 3546895;
+const MEM_SIZE = 0x80000;
+const MEM = new Uint8Array(MEM_SIZE);
+function addr(a) { return (a >>> 0) & (MEM_SIZE - 1); }
+function rd8(a) { return MEM[addr(a)]; }
+function wr8(a, v) { MEM[addr(a)] = v & 255; }
+function rd16(a) { a = addr(a); return (MEM[a] << 8) | MEM[(a + 1) & (MEM_SIZE - 1)]; }
+function wr16(a, v) { a = addr(a); MEM[a] = (v >>> 8) & 255; MEM[(a + 1) & (MEM_SIZE - 1)] = v & 255; }
+function rd32(a) { return ((rd16(a) << 16) | rd16(a + 2)) >>> 0; }
+function wr32(a, v) { wr16(a, (v >>> 16) & 0xffff); wr16(a + 2, v & 0xffff); }
+function loadAsset(name, address) {
+  const b = ASSET[name];
+  for (let i = 0; i < b.length; i++) MEM[addr(address + i)] = b[i];
+}
+function b64ToBytes(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// --- custom chip register state --------------------------------------------
+const REG = {
+  colors: new Uint16Array(32),
+  bplHi: new Uint16Array(6),
+  bplLo: new Uint16Array(6),
+  bplPtr: new Uint32Array(6),
+  bpl1mod: 0, bpl2mod: 0,
+  bplcon0: 0, bplcon1: 0, bplcon2: 0,
+  dmacon: 0,
+  spr: Array.from({ length: 8 }, () => ({ pos: 0, ctl: 0, data: 0, datb: 0 }))
+};
+function regMove(reg, val) {
+  reg &= 0x1fe;
+  val &= 0xffff;
+  if (reg >= 0x180 && reg <= 0x1be) { REG.colors[(reg - 0x180) >> 1] = val; return; }
+  if (reg >= 0x0e0 && reg <= 0x0fa) {
+    const p = (reg - 0x0e0) >> 2;
+    if (((reg - 0x0e0) & 2) === 0) REG.bplHi[p] = val; else REG.bplLo[p] = val;
+    REG.bplPtr[p] = (((REG.bplHi[p] << 16) | REG.bplLo[p]) & ~1) >>> 0;
+    return;
+  }
+  if (reg === 0x100) { REG.bplcon0 = val; return; }
+  if (reg === 0x102) { REG.bplcon1 = val; return; }
+  if (reg === 0x104) { REG.bplcon2 = val; return; }
+  if (reg === 0x108) { REG.bpl1mod = val; return; }
+  if (reg === 0x10a) { REG.bpl2mod = val; return; }
+  if (reg === 0x096) { REG.dmacon = val; return; }
+  if (reg >= 0x140 && reg <= 0x17e) {
+    const off = (reg - 0x140) >> 3;
+    const s = REG.spr[off];
+    switch ((reg - 0x140) & 6) {
+      case 0: s.pos = val; break;
+      case 2: s.ctl = val; break;
+      case 4: s.data = val; break;
+      case 6: s.datb = val; break;
+    }
+  }
+}
+function snapshotRegs() {
+  return {
+    colors: REG.colors.slice(),
+    bplHi: REG.bplHi.slice(), bplLo: REG.bplLo.slice(), bplPtr: REG.bplPtr.slice(),
+    bpl1mod: REG.bpl1mod, bpl2mod: REG.bpl2mod,
+    bplcon0: REG.bplcon0, bplcon1: REG.bplcon1, bplcon2: REG.bplcon2,
+    dmacon: REG.dmacon,
+    spr: REG.spr.map(s => ({ pos: s.pos, ctl: s.ctl, data: s.data, datb: s.datb }))
+  };
+}
+function restoreRegs(s) {
+  REG.colors.set(s.colors);
+  REG.bplHi.set(s.bplHi); REG.bplLo.set(s.bplLo); REG.bplPtr.set(s.bplPtr);
+  REG.bpl1mod = s.bpl1mod; REG.bpl2mod = s.bpl2mod;
+  REG.bplcon0 = s.bplcon0; REG.bplcon1 = s.bplcon1; REG.bplcon2 = s.bplcon2;
+  REG.dmacon = s.dmacon;
+  for (let i = 0; i < 8; i++) Object.assign(REG.spr[i], s.spr[i]);
+}
+
+// --- copper interpreter -----------------------------------------------------
+// Returns an array of per-canvas-line states.
+function runCopper(copperAddr, startLine, width, height, fetchBytes) {
+  const lines = new Array(height);
+  let pc = copperAddr >>> 0;
+  let stopped = false;
+  for (let L = 0; L < 312; L++) {
+    const preColors = REG.colors.slice();
+    const events = [];
+    let curH = 0;
+    if (!stopped) {
+      let guard = 0;
+      while (guard++ < 100000) {
+        const w1 = rd16(pc), w2 = rd16(pc + 2);
+        if (w1 === 0xffff && w2 === 0xfffe) { stopped = true; break; }
+        if ((w1 & 1) === 0) { // MOVE
+          const reg = w1 & 0x1fe;
+          regMove(reg, w2);
+          if (reg >= 0x180 && reg <= 0x1be) {
+            events.push({ h: curH, reg, val: w2 & 0xffff });
+          }
+          pc += 4;
+          continue;
+        }
+        // WAIT
+        const waitV = (w1 >>> 8) & 0xff;
+        if ((L & 0xff) === waitV) { curH = w1 & 0xff; pc += 4; continue; }
+        break;
+      }
+    }
+    if (L >= startLine && L < startLine + height) {
+      const st = {
+        colors: REG.colors.slice(),
+        preColors,
+        events,
+        ptr: REG.bplPtr.slice(),
+        mod1: REG.bpl1mod, mod2: REG.bpl2mod,
+        bplcon0: REG.bplcon0, bplcon1: REG.bplcon1,
+        raster: L,
+        spr: REG.spr.map(s => ({ pos: s.pos, ctl: s.ctl, data: s.data, datb: s.datb }))
+      };
+      lines[L - startLine] = st;
+    }
+    // advance bitplane pointers only while display DMA is active
+    if (L >= startLine && L < startLine + height) {
+      for (let p = 0; p < 6; p++) {
+        let mod = (p & 1) ? REG.bpl2mod : REG.bpl1mod;
+        if (mod & 0x8000) mod -= 0x10000;
+        REG.bplPtr[p] = (REG.bplPtr[p] + fetchBytes + mod) >>> 0;
+      }
+    }
+  }
+  return lines;
+}
+
+const PAL_CACHE = new Uint8Array(4096 * 3);
+for (let c = 0; c < 4096; c++) {
+  PAL_CACHE[c * 3] = ((c >> 8) & 15) * 17;
+  PAL_CACHE[c * 3 + 1] = ((c >> 4) & 15) * 17;
+  PAL_CACHE[c * 3 + 2] = (c & 15) * 17;
+}
+
+function renderCopperFrame(lines, width, height, imgData, sprites) {
+  const data = imgData.data;
+  const rowBytes = width >> 3;
+  for (let y = 0; y < height; y++) {
+    const st = lines[y];
+    const depth = Math.min(6, (st.bplcon0 >> 12) & 7);
+    const dual = (st.bplcon0 & 0x0400) !== 0;
+    const scroll = st.bplcon1 & 0x0f;
+    const out = y * width * 4;
+    const evs = st.events ? st.events.map(e => ({ x: ((e.h & 0xff) * 2) - 129, reg: e.reg, val: e.val })) : [];
+    const colNow = (st.preColors ? st.preColors.slice() : st.colors.slice());
+    let evIdx = 0;
+    const d = dual ? Math.max(1, Math.min(3, depth >> 1)) : depth;
+    for (let x = 0; x < width; x++) {
+      while (evIdx < evs.length && evs[evIdx].x <= x) {
+        const e = evs[evIdx++];
+        const ci = (e.reg - 0x180) >> 1;
+        if (ci >= 0 && ci < 32) colNow[ci] = e.val;
+      }
+      let sx = x - scroll;
+      if (sx < 0) sx = 0;
+      const byteOff = sx >> 3;
+      const bit = 0x80 >> (sx & 7);
+      let col;
+      if (dual) {
+        let p1 = 0, p2 = 0;
+        for (let p = 0; p < d; p++) {
+          if (rd8(st.ptr[p * 2] + byteOff) & bit) p1 |= 1 << p;
+          if (rd8(st.ptr[p * 2 + 1] + byteOff) & bit) p2 |= 1 << p;
+        }
+        if (p1 !== 0) col = colNow[p1] & 0xfff;
+        else if (p2 !== 0) col = colNow[8 + p2] & 0xfff;
+        else col = colNow[0] & 0xfff;
+      } else {
+        let idx = 0;
+        for (let p = 0; p < depth; p++) {
+          if (rd8(st.ptr[p] + byteOff) & bit) idx |= 1 << p;
+        }
+        col = colNow[idx] & 0xfff;
+      }
+      const o = out + x * 4;
+      data[o] = PAL_CACHE[col * 3];
+      data[o + 1] = PAL_CACHE[col * 3 + 1];
+      data[o + 2] = PAL_CACHE[col * 3 + 2];
+      data[o + 3] = 255;
+    }
+    // hardware sprites (direct copper writes to SPRxPOS/DATA/DATB)
+    for (let s = 0; s < 8; s++) {
+      const sp = st.spr[s];
+      if (!sp || (!sp.data && !sp.datb)) continue;
+      if (((sp.pos >> 8) & 0xff) !== (st.raster & 0xff)) continue;
+      const h = sp.pos & 0xff;
+      for (let i = 0; i < 16; i++) {
+        const bit = 1 << (15 - i);
+        const da = (sp.data & bit) ? 1 : 0;
+        const db = (sp.datb & bit) ? 1 : 0;
+        if (!da && !db) continue;
+        const x = h + i;
+        if (x < 0 || x >= width) continue;
+        const ci = da && db ? 19 : (da ? 17 : 18);
+        const col = st.colors[ci] & 0xfff;
+        const o = out + x * 4;
+        data[o] = PAL_CACHE[col * 3];
+        data[o + 1] = PAL_CACHE[col * 3 + 1];
+        data[o + 2] = PAL_CACHE[col * 3 + 2];
+      }
+    }
+  }
+}
+
+// --- generic area-mode blitter ---------------------------------------------
+const BLT = {
+  con0: 0x09f0, con1: 0, afwm: 0xffff, alwm: 0xffff,
+  apt: 0, bpt: 0, cpt: 0, dpt: 0,
+  amod: 0, bmod: 0, cmod: 0, dmod: 0,
+  size: 0
+};
+function blit() {
+  const con0 = BLT.con0, con1 = BLT.con1;
+  const ash = (con0 >>> 12) & 15, bsh = (con1 >>> 12) & 15;
+  const useA = (con0 >> 11) & 1, useB = (con0 >> 10) & 1;
+  const useC = (con0 >> 9) & 1, useD = (con0 >> 8) & 1;
+  const minterm = con0 & 0xff;
+  const words = BLT.size & 0x3f, rows = (BLT.size >>> 6) & 0x3ff;
+  if (!words || !rows || !useD) return;
+  let aPtr = BLT.apt & ~1, bPtr = BLT.bpt & ~1, cPtr = BLT.cpt & ~1, dPtr = BLT.dpt & ~1;
+  let carryA = 0, carryB = 0;
+  const maskA = ash ? ((1 << ash) - 1) : 0;
+  const maskB = bsh ? ((1 << bsh) - 1) : 0;
+  for (let r = 0; r < rows; r++) {
+    for (let w = 0; w < words; w++) {
+      let aw = 0, bw = 0, cw = 0;
+      if (useA) {
+        aw = rd16(aPtr);
+        if (w === 0) aw &= BLT.afwm;
+        if (w === words - 1) aw &= BLT.alwm;
+      }
+      if (useB) bw = rd16(bPtr);
+      if (useC) cw = rd16(cPtr);
+      let as = 0, bs = 0;
+      if (useA) as = ash ? (((carryA << (16 - ash)) | (aw >>> ash)) & 0xffff) : aw;
+      if (useB) bs = bsh ? (((carryB << (16 - bsh)) | (bw >>> bsh)) & 0xffff) : bw;
+      let out = 0;
+      for (let bit = 0; bit < 16; bit++) {
+        const idx = (((as >> bit) & 1) << 2) | (((bs >> bit) & 1) << 1) | ((cw >> bit) & 1);
+        if ((minterm >> idx) & 1) out |= 1 << bit;
+      }
+      wr16(dPtr, out);
+      if (useA) carryA = ash ? (aw & maskA) : 0;
+      if (useB) carryB = bsh ? (bw & maskB) : 0;
+      aPtr += 2; bPtr += 2; cPtr += 2; dPtr += 2;
+    }
+    aPtr += BLT.amod; bPtr += BLT.bmod; cPtr += BLT.cmod; dPtr += BLT.dmod;
+  }
+}
+function bltCopy(dst, src, widthBytes, height, srcMod, dstMod) {
+  BLT.con0 = 0x09f0; BLT.con1 = 0;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.apt = src; BLT.bpt = 0; BLT.cpt = 0; BLT.dpt = dst;
+  BLT.amod = srcMod; BLT.bmod = 0; BLT.cmod = 0; BLT.dmod = dstMod;
+  BLT.size = (height << 6) | ((widthBytes >> 1) & 0x3f);
+  blit();
+}
+
+// --- ProTracker-style 4-channel player --------------------------------------
+class Tracker {
+  constructor(mod) {
+    this.mod = mod; // {sound: Uint8Array, samples:[{start,len,vol,loopStart,loopLen}], orders:[], patternBase, orderCount}
+    this.ch = Array.from({ length: 4 }, () => ({
+      sample: null, pos: 0, period: 0, vol: 0, active: false
+    }));
+    this.orderPos = 0;
+    this.row = 0;
+    this.tick = 0;
+    this.speed = 6;
+    this.frameAcc = 0;
+  }
+  reset() {
+    for (const c of this.ch) { c.sample = null; c.pos = 0; c.period = 0; c.vol = 0; c.active = false; }
+    this.orderPos = 0; this.row = 0; this.tick = 0; this.frameAcc = 0;
+  }
+  processRow() {
+    const m = this.mod;
+    const sound = m.sound;
+    const ord = m.orders[this.orderPos] || 0;
+    const po = m.patternBase + ord * 1024 + this.row * 16;
+    for (let i = 0; i < 4; i++) {
+      const e = po + i * 4;
+      const period = (sound[e] << 8) | sound[e + 1];
+      const b2 = sound[e + 2], b3 = sound[e + 3];
+      const samp = (b2 >> 4) & 15;
+      if (samp) {
+        const sm = m.samples[samp - 1];
+        const c = this.ch[i];
+        if (sm) {
+          c.sample = sm;
+          c.vol = sm.vol;
+        }
+      }
+      if (period) {
+        const c = this.ch[i];
+        c.period = period;
+        if (c.sample) { c.pos = 0; c.active = true; }
+      }
+    }
+  }
+  tick50() {
+    if (this.tick === 0) this.processRow();
+    this.tick++;
+    if (this.tick >= this.speed) {
+      this.tick = 0;
+      this.row++;
+      if (this.row >= 64) {
+        this.row = 0;
+        this.orderPos++;
+        if (this.orderPos >= this.mod.orderCount) this.orderPos = 0;
+      }
+    }
+  }
+  mix(L, R, sampleRate) {
+    const m = this.mod, sound = m.sound;
+    const spf = sampleRate / 50;
+    const n = L.length;
+    for (let i = 0; i < n; i++) {
+      if (this.frameAcc <= 0) { this.tick50(); this.frameAcc += spf; }
+      this.frameAcc -= 1;
+      let l = 0, r = 0;
+      for (let c = 0; c < 4; c++) {
+        const ch = this.ch[c];
+        if (!ch.active || !ch.sample || !ch.period) continue;
+        const sm = ch.sample;
+        let idx = ch.pos | 0;
+        if (idx >= sm.len) {
+          if (sm.loop && sm.len > 0) {
+            ch.pos = ch.pos % sm.len;
+            idx = ch.pos | 0;
+          } else { ch.active = false; continue; }
+        }
+        const raw = sound[sm.start + idx];
+        const s = raw >= 128 ? raw - 256 : raw;
+        const inc = (PAL_CLOCK / ch.period) / sampleRate;
+        ch.pos += inc;
+        if (sm.loop && ch.pos >= sm.len) ch.pos = ch.pos % sm.len;
+        const v = (s / 128) * (ch.vol / 64) * 0.24;
+        if (c === 0 || c === 3) { l += v * 0.85; r += v * 0.35; }
+        else { l += v * 0.35; r += v * 0.85; }
+      }
+      L[i] = l < -1 ? -1 : (l > 1 ? 1 : l);
+      R[i] = r < -1 ? -1 : (r > 1 ? 1 : r);
+    }
+  }
+}
+
+class AudioEngine {
+  constructor(tracker) {
+    this.tracker = tracker;
+    this.ctx = null; this.node = null; this.ready = false;
+  }
+  ensure() {
+    if (this.ready) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      const create = this.ctx.createScriptProcessor ? this.ctx.createScriptProcessor.bind(this.ctx) : this.ctx.createJavaScriptNode.bind(this.ctx);
+      this.node = create(2048, 0, 2);
+      this.node.onaudioprocess = (e) => this.tracker.mix(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), this.ctx.sampleRate);
+      this.node.connect(this.ctx.destination);
+      this.ready = true;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (err) { this.ready = false; this.ctx = null; }
+  }
+}
+
+// Self-generated chiptune soundtrack for demos whose original music data is missing.
+class SynthEngine {
+  constructor(style) {
+    this.style = style || 'space';
+    this.ctx = null; this.node = null; this.ready = false;
+    this.t = 0;
+    this.bpm = this.style === 'quelle' ? 138 : 104;
+    this.spaceBass = [36, 36, 43, 43, 41, 41, 38, 38, 36, 36, 43, 43, 48, 48, 41, 41];
+    this.spaceLead = [72, 75, 79, 75, 72, 79, 82, 79, 77, 80, 84, 80, 77, 84, 87, 84];
+    this.spaceArp  = [60, 67, 72, 67, 62, 69, 74, 69, 65, 72, 77, 72, 64, 71, 76, 71];
+    this.quelleBass = [36, 36, 43, 36, 41, 41, 48, 43, 38, 38, 45, 38, 43, 43, 50, 45];
+    this.quelleLead = [76, 79, 84, 79, 76, 72, 79, 84, 74, 77, 82, 77, 74, 71, 77, 82,
+                       76, 79, 84, 88, 84, 79, 76, 79, 81, 84, 88, 84, 81, 77, 74, 72];
+    this.quelleArp = [64, 67, 72, 76, 64, 67, 72, 76, 62, 65, 70, 74, 62, 65, 70, 74,
+                      64, 67, 72, 76, 64, 67, 72, 76, 65, 69, 74, 77, 65, 69, 74, 77];
+  }
+  ensure() {
+    if (this.ready) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      const create = this.ctx.createScriptProcessor ? this.ctx.createScriptProcessor.bind(this.ctx) : this.ctx.createJavaScriptNode.bind(this.ctx);
+      this.node = create(2048, 0, 2);
+      this.node.onaudioprocess = (e) => this.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), this.ctx.sampleRate);
+      this.node.connect(this.ctx.destination);
+      this.ready = true;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (err) { this.ready = false; this.ctx = null; }
+  }
+  process(L, R, sr) {
+    const stepDur = 60 / this.bpm / 4;
+    const n = L.length;
+    const isQ = this.style === 'quelle';
+    for (let i = 0; i < n; i++) {
+      const t = this.t;
+      this.t += 1 / sr;
+      const stepF = t / stepDur;
+      const step = Math.floor(stepF) % 16;
+      const local = (stepF - Math.floor(stepF)) * stepDur;
+      const env = Math.min(1, local * 400) * Math.exp(-local * (isQ ? 9 : 5));
+      const bassNote = isQ ? this.quelleBass[step] : this.spaceBass[step];
+      const leadNote = isQ ? this.quelleLead[Math.floor(t / stepDur) % this.quelleLead.length] : this.spaceLead[Math.floor(t / (stepDur * 2)) % this.spaceLead.length];
+      const arpNote = isQ ? this.quelleArp[Math.floor(t / stepDur) % this.quelleArp.length] : this.spaceArp[Math.floor(t / (stepDur * 2)) % this.spaceArp.length];
+      const fBass = 440 * Math.pow(2, (bassNote - 69) / 12);
+      const fLead = 440 * Math.pow(2, (leadNote - 69) / 12);
+      const fArp = 440 * Math.pow(2, (arpNote - 69) / 12);
+      const pb = (t * fBass) % 1;
+      const pl = (t * fLead) % 1;
+      const pa = (t * fArp) % 1;
+      const bass = (pb < 0.5 ? 1 : -1) * 0.14 + (4 * Math.abs(pb - 0.5) - 1) * 0.10;
+      const lead = ((pl < 0.5 ? 1 : -1) * 0.07 + (4 * Math.abs(pl - 0.5) - 1) * 0.05) * env;
+      const arp = (pa < 0.25 ? 1 : pa < 0.5 ? 0.2 : -1) * 0.035 * env;
+      let drums = 0;
+      if (isQ) {
+        const beat = (t / (stepDur * 4)) % 1;
+        const kick = beat < 0.08 ? Math.sin((beat / 0.08) * Math.PI) * 0.22 : 0;
+        const hatT = (t / (stepDur * 2)) % 1;
+        const hat = hatT < 0.05 ? ((Math.sin(t * 9000) > 0 ? 1 : -1) * (1 - hatT / 0.05) * 0.06) : 0;
+        drums = kick + hat;
+      } else {
+        const beat = (t / (stepDur * 8)) % 1;
+        const kick = beat < 0.05 ? Math.sin((beat / 0.05) * Math.PI) * 0.15 : 0;
+        drums = kick;
+      }
+      let l = bass + lead + arp + drums;
+      let r = bass + (pa < 0.5 ? arp : arp * 0.5) + lead * 0.8 + drums;
+      l *= 0.9; r *= 0.9;
+      L[i] = l < -1 ? -1 : (l > 1 ? 1 : l);
+      R[i] = r < -1 ? -1 : (r > 1 ? 1 : r);
+    }
+  }
+}
+
+const ASSET_B64 = {
+ "FONT": "AzMzIDMzMwABMzMyMzMzABMzMzITMzMyAzMzMDMAADIAAzAAAAADIAZmZmBmZmZgBmZmZmZmZmAmZmZmJmZmZgZmZmRmAABmAAZgAAAABmAM///MT///yAz///xf///IT///+E////gM///0TIAA3AAEyAAAAA3AG///+B////gb///9H///+B////0f///9G///+R+AAL0AAfgAAAAL0Df///I////yN////z////I/////P////zf///8/AAA/AAPwAAAAA/Bv///+f////i////5////+f///+n////pv///+fgAAfgAH4AAAAAfgT+zP/F/MzPxf7MzMX8zM+F/MzMxfzMzMX+zM/l6AAPwABegAAAAPwB+Zmf0fmZn9H9mZmB+Zmf0fmZmYH5mZmB/ZmZ8fgAC9AAH4AAAAC9A/MAN/PwABPz+wAAA/AAE/PwAAAD8AAAA/oAA/PwAAPwAD8AAAAAPwfkACfn5AAH5/YAAAfgAAfn4AAAB+AAAAf0AABn5AAH4AB+AAAAAH4F7AAPxfzMz8XsAAAF6AAPxfzMzAX8zMwF6AAABezMz8AAXoAAAAD8AfmZm9H///+B+AAAAfgAC9H///2B///9gfiZmYH5mZ/QAB+AAAAAvQPzMzfz////A/AAAAPwAAPz////A////wPxf/9j////8AA/AAAAAD8H////5////0fkAAAH4AAH5////gf///4H4P//5////+AAfgAAYAB+Bf///8X////F7AAABegAD8X///yF///8hej//8X////AAF6AAMwA/AH////R+Zmf0fgAAAH4AAvR+ZmZAfmZmQH5///R////0AAfgAG4AL0D////8/AAE/PzAAAD8AAT8/AAAAPzMzID8DMz8/MzN/AAPwABewE/B/ZmZ+fgAAfn/mZmZ+ZmZ+fgAAAH4AAAB/YAB+fmZmfgAH4AAH5mfgXszM/F/MzPxf7MzMX8zM/F/MzMxegAAAX+zM/F7AAPwABegAD+zPwB+AAb0f///4H///+R////gf///9H4AAAB////0fgAC9AAH4ABv//5A/AAA/P///8j////8////yP////z8AAAA/////PwAAPwAD8AAT//+gfgAAfn///+QH///+f///5H////5+AAAAJ////n4AAH4AB+AAB///YEyAANhP///IDf//+F///8hP///4TIAAAA3///hMgADcAATIAAT//OAZgACZGZmZkAGZmZkZmZmQGZmZmRmAAAAZmZmYGYAAmQABmAABmZnAMwAAMjMzMwABMzMyMzMzABMzMzITAAAAAzMzMDMAADIAAzAAADMzADMAADASAAAAEzAzMBMAADATMzMwEzMzMBMzMzATMzMwEzMzMAMzMzBmAABmJgAAACZmZmYmYABmJmZmZiZmZmYmZmZmJmZmZiZmZmYmZmZmTIAA/AwAAAAP/P/8D8AAXA////wP///9D////A////wP///8T////B+AAf0fgAAAH////R/YAL0f///9H////R////0f///9H////R////0/AAP7PwAAAD////8/8AA/P////z////8/////P////z////8/////fgAH9n4AAAB////+f/YAfn////5////+f////n////5////+b////l6AD+xegAAAX8/s/F/8APxfzMz8X8zM/F/MzPxfzMz8X8zMzAzP/MwfgB/YH4AAAB+b2b0f/YC9H5mZvR+Zmb0fmZm9H5mZvR+ZmZgJmfmYPwA/sD8AAAA/E/E/P38APz8AAT8/AAE/PwABPz8AAT8/AAAAAAPwAH5mf2B+AAAAfgfgfn5/YH5+AAB+fgAAfn4AAH5+QAB+fkAAAAAH4ABfzP7AXoAAAF6PwPxe38D8XoAA/F7MzPxegAD8XszM/F7MzMwABegAH//9gB+AAAAfi9C9H5/YvR+AAL0fmZn9H4AAvR+Zmf0fmZmYAAH4AD//+wA/AAAAPwPwPz838D8/AAA/P////z8AAD8/////P///+wAD8AB///4AfgAAAH4H4H5+B/Z+fgAAfn////5+AAB+f////n////4AB+AAX//8gF6AAABej8D8Xo38/F6AAPxf///8XoAA/F////wf///8AAXoAB+Z/oAfgAAAH4vQvR+B/b0fgAC9H///+B+AAL0f///4H////QAB+AA/Mz8gPwAAAD8D8D8/A38/PwABPz8zMzI/AAAyPzM38BMzM38AA/AAfkB/4H5mZmB+B+B+fgB/fn5mZn5+ZmZkfmZmZH5mZ/YAAAB+AAfgAF6AT8hfzMzMXo/A/F6A3/xfzMz8XsAAAF/MzMxewA38DMzM/AAF6AAfgB/4H///+R+L0L0fgB/9H////R+AAAAf///5H4AB/R////0AAfgAPwAT8j////8/A/A/PwA3/z////8/AAAAP////z8AA39/////AAPwAH4AB/5////+fgfgfn4AB/5////+fgAAAH////5+AAB+f////gAH4ABMgAT8T////AwFwFwMAA38D////AwAAAAP///8DgAA3E////wAAMAAGYABmBmZmZgZAYAYGQABmBmZmZgZAAAAGZmZmBkAABkZmZmYAAGQADMAATADMzMwEgMAMBIAAzATMzMwEgAAABMzMzASAAAyAzMzMAABIAASAAAwEgAAMBIDADAEwABgAwAAMBMzMzAAAzAAAzMzMAAAAAAAAAAAJgAAZiYAAGYZAYAYCYAAzAYAAGYmZmZmAAZgAAZmZmQAAAAAAAAAAAwAAFwMAAD8DAXAXBOwAfAOwADcT////AAF6AAP///MAAAAAAAAAAAfgAC9H4AB/X4H4H4H4AP6H4ABvR////0AAfgAH///+AABgAAAAZAAPwAAPz8AA/8/A/A/D+wH/j+wA38/////AAPwAD////oAAzAAAAMwAH4AAH5+AAf+H4vQvRv4D/wv4Ab+L////gAH4AAv///+AAfgAAAG4ABegAD8XoAP/F6PwPwD+x/4D+wN/AzMzPwABegAD8zM/AAPwAAABegAH4AAvR+AH/h+B+B+Bv4/8Bv4G/gAABn9AAH4AB+AAfgAC9AAAAH4AD8AAD8/AD/wPwPwPwD+f+AD+zfwAAA//gAD8AA/AzP6AAOwAAAD8AB+AAB+fgB/4B+L0L0Bv//ABv5v4AAGf/gAB+AAJgf//gAGYAAABmAAXoAA/F6A/8Bej8D8AD//gAD+38AADf/wAAXoAAyP//wABMAAAADAAB+AAL0fgf+AfgfgfgBv/wABv3+AAJ//gAAB+AAZH//4AAAAAAAAAAA/AAA/PwP/AD8D8D8AT/4AAD//AAM/8wAAA/AAAB//8AADIAAAAzAAfgAAfn4H/gAfi9C9AJ/+wABv/gAH//AAAAfgAAAP5mAABmAAAAZgAF6AAPxej/wAXo/A/AE/f4AAB/wAD/5gAAAEyAAAD8zAAA/AAAAEyAAfgAC9H5/4AH4H4H4Cfn+wABv4AA/4AAAAAZAAAAmAAAAL0AAAAfgAPwABPz8/8AA/E/E/BPzv4AAD8AA/8AAAAAAAAAAAAAAAA/AAAAPwAH5mZn5+f+AAH5vZvQn5D+wAB+AAf+ZmYAACYAAABgAAAAfgAAAH4ABfzMz8X//AAF/P7PwT8hv4AAXoAF/MzMwABMgAAAyAAAAMwAAABOgAH////R//gAB////+B+QD+gAB+AAf///5AAH4AAAfgAAAAYAAAAnYAD////8//wAAP////w/IBv4AA/AAP////wAD8AAAPwAAAAAAAAADsAB////+f/4AAB////0fkAD8AAfgAH////4AB+AAAC9AAAAAAAAAB2AAD////A/sAAAP/P/8EyABsAABwAAP///8AAXoAAAPwAAAAAAAAATAABmZmZgZmAAAJmZmZgZAADAAAZAAGZmZmAABmAAAGYAAAAAAAAABgAATMzMwEzAAABMwMzAEgAAgAAEgABMzMzAAAzAAAAMAAAAAAAAAAAAAAJmZgAAAMAAAzPMABMwzIAMgAAAAnZmAAGZmAADMwAAAMzMgAAzMgAEzMzAAAGYAAf/+QAZmmZAGYAAAAMzMwADMzMABmZgAAGZmYACZmYAAf//gAAD8AAP//8AB///ID8AAAAZ//8AAv/+QAf/wAAD//8gBP/+wAP//6AAB/QAH///QC///4AvQmAAD///QAX//8Af/9AAB///4AH//4AH///gAA/8ABP//8A////AD8TIAC///8AB//+AP//wAA///8AD//8AD///wAAf+AAGZ5/gF///4B+B+AA///+AA///ACf/4AAL//+AB///QAv5n4AAP/AAAMw34AzPP6A/A/AAH9mYAAf2ZgAMz8AAA/M/oAX838AD8zegAH/0AAAAB+AGZZ+AL0fgAA/AAAAF6AAACZvQAAfmZ+AB+Z+AB+An4AD//AAAAB/AAAAPwA/F6AAv55gAAfmZAAAD8AAPwA/AA/A/AA/AD8AB/fgAAAA7wAAAB+AfmfmAH//8AAPzMwAAB+AAC9mfgAfmb0AL0B+AA/vwAABMN+AAzz+gPzPzMB///gAH//4AAM/MwAPzP6AF/N/AA/AXoAf29AABmH/gBv//gC///+AP//8ABf/+wAGf2YAH///gAf//gAfgB+AE7PwAA///wAP//8AP///AB///gAH//4AD//8wD///wAP//wAPwA/AAZn4AAf//4AB///gH///0AMw/8AD//8AB///4Av//4AG//9AC9AfgAEz8AAP//8ABP//oD////AAmG/AB/Z/QAX//8AD8z+gAP//wAPwF6AAAvQAD//+AAJln4AmZ+ZgAAB3gAXsz8AB//+QB+Zn4AGZn4AH4CfgAAD8ABfzzAAAAA/ADM3swAAAP4AB+B+AAzPTIA/AD8ABMz8AD8zPwAAB+AAH4AAAAAAH4AAJ+AAAAA/AA/M/AABn5kAL2Z+AAAAvQAv5n4AAA/AAD+zMAAzPP6AAA/AAAZhvwAf2f0AAD8AAA/M/oADM38AD//+gAAL0AB///8Av//+AAAfgAAzPP8AF///AAA/AAAP//6AB//+AB///4AAA/AAX///gP///wAAF6AAn//+AAf//gAAL0AAH///gA///AA///8AAAfgAB///oB///+AAAfgAP//+gAP//wAAA/AAB///wAf//0AB//+AAANwAAz//4AH//8gAAPwAB///gAG//5AAAfgAAP//4AE//6AAzMzAAAAYAABmZmAJmWZgAAGYAAP//IAAMzMgAANwAADMzMAAZmZgAJmZgAAAMwAATszABMwzIAAAMAABmeYAACZmAAAAYAAAGZmAAAzMwABgDAAAADMAABmAAAAAAAAAAAAAAAAAAAADAAAJmZmYMzMzMgAAAAAAzBmAAABmAAAMwAAAAAAAAAAAAAAAAAAABmAAE7e/N2f///4AAAAAAZgzAAAC3sAAb2gAAAAAAAAAAAAAAAAAAAzAAAfu525MzMzMAAAAAAEyJkAACf+AAD/yAAAAAAAAAAAAAAAAAAAJkAAO7u7cGbmdnQAAAAAAfg/AABP/AAAf+QAAAAAAAAAAAAAAAAAAA/AAH7u5vTc3NzcAAAAAAPwfgAAn/kAAT/yAAAAAAAAAAAAAAAAAAAfgABuzv3dm/2Z2AAAAAAH4PwAAT/yAACf+QAAAAAAAAAAAAAAAAAAPwAAHZmZuTO7s/AAAAAABOidAAB/4AAAD/wAAAAAAAZmZkAAAAAAACdAADsAA3D+5nZ0AAAAAAnZOwAC/sAAAAb+gAAAAAAMzMzAAAAAAABOwABuAQN0zMzMyAAAAAADsHYAAf3AAAAHfwAAAAAAH///kAAAAAAAHYAAbgLh3AAAAAAAAAAAB2DsAAP7AAAAAb+AAAAAAD////AAAAAAADsAABkF4dgdvfiwAAAAAATAmAAC/gAAAAD+gAAAAAAv///gAAAAAAAmAAA7C/NwP3c5cAAAAAABgDAAAPwAAAAAfgAAAAAAB///gAAAAAAADAAAZhfyZHd3duAAAAAAAAAAAAH4AAAAAD8AADMAABmZmYAAAAAAAAAAAFwv4Oz93c3gAAAAAAAAAAAD+wAAAAG/gABmAAADMzMAAAAAAAAAAAA7HOGY3Z37sAAAAAAAAAAAAv5AAAAE/oAATIAAAAAAAAAAAAAAAAAAPwmTcAAAAAAAAAAAAAAAAAD+wAAABv4AAB+AAAAAAAAAAAAAAAAAAGYAA3TMzMzIAAAAAAAAAAAB/5gAADP/AAA/AAAAAAAAAAMAAAAAAABcgATtn///+AAAAAAAAAAAAT/yAACf+QAAfgAAAAAAAAAGQAAAAAAAGZmZmTMzMzAAAAAAAAAAAAB//gAA//wAAE6AAAAAAAAAD8AAAAAAADNzezBm5nZ0AAAAAAAAAAAAT/wAAH/kAACdgAAAAAAAAB+AAAAAAABm7uZ03Nzc3AAAAAAAAAAAABn9AAF/MAAAOwAAAAAAAAAXoAAAAAAATu783Zv9mdgAAAAAAAAAAAADewABvYAAAHYAAAAAAAAAB+AAAAAAAB+7nfkzu7PwAAAAAAAAAAAAAmYAAMyAAABMAAAAAAAAAAzAAAAAAAAzu3sw/uZ2dAAAAAAAAAAAAADMAABmAAAAGAAAAAAAAAABgAAAAAAAJmZmYMzMzMgAAAAADDDzgDww8wAEMPPAPDDzADww88A8MPPADDDzwDwAAcAAAMAAAAATgDhh54B4YeeAGGHnhHhh54B4YeeEeGHnhBhh54B4AAOEAAHgAAAAJ4Bz//8A////ADP//+y///8A////7P///+wz///I8AADbAADwAAAAA8A7///mf///5Bv///5////kf////n////4b///+fgAAvgAB4AAAAAfAN////H////w3///8f////H////x////8N////H6AADwAA+gAAAAPwG////h////4L///+H////h////4f///+G////5/gAA8AAf4AAAAD9BP7z/4Xw88+F/vPDBfDzz4Xw88MF8PPDBf7zw+XwAAPAAH+AAAAA/wH554/R4eeH0f3nhgHh54fR4eeGAeHnhgH954fx4AAH0AB/gAAAAL4B8wAP8eAAD/H7AAAB4AAP8eAAAAHgAAAB+gAM8eAAD/AAXwAAAAA8AeQAG/HgABvx9gAAAeAAC/HgAAAB4AAAAfQAAGHkABvwAB4AAAAAPAPsADPz/zw38+wAAAPoAAPz/zwwA/88MAPoAAAD7zwz8AA+AAAAADwH/nhj5////+f8AAAH+AAD5////Yf///2H+Hhhh/54Z+AAfgAAAAB9Bfzwx8X////F/AAABfgAA8X///+F////hfj//4X////AAH6AAAAA/wH////R////gfgAAAH4AAfR////gf///4H5//+R////0AB/gAAYAL8B////8f///6HwAAAB8AAP8f///wH///8B8f//8f////AAXwAAPAA/Af////H3hh/x9gAAAeAAD/H3hh4B94YeAeH///H////wAB4AAHgAPgP////z7AAP8/8AAAPsAB/z6AAAA+8MPAPsDD/z/ww/8AAeAAD4ADwH/hh/5/gAH+f+GHnn/hh/5/gAAAf4AAAH/gAB5/4Ye+AAHgAB/YB9B/ww88f8MP/H/jDzx/ww/8f8MPPH+AAAB/4w88f8ABPAAD6AAf8A/wf4AAfH////gv///4f///+H////x/gAAAb////H+AAHwAB/gAG///8F8AAPxf///wD////F////Bf///8XwAAAE////xfAAD8AAX4ABP//+AeAAD9H///4B////0f///gH////R4AAAAf///9HgAA/QAB+AAB///gPAAA2z///8AN///7L///wD////s8AAAAPf//+zwAANsAAPAAA3//wHgAAIZ4YeeAAGHnhnhh54A4YeeGOAAAABhh54Z4AACGAAHgAAIeZ4AwAAAMMMPPAADDzwwww88AEMPPDBAAAAAAw88MMAAADAADwAAAPM8ADwAA8A4AAAAPDDzwDwAAMA8MPPAPDDzwDww88A8MPPAPDDzwDww88B4AAeAeAAAAHhh54B4AAGAeGHngHhh54B4YeeAeGHngHhh54B4YeeA8AAP6PAAAAD/8//o/sABaP///+j////o////6P///+j////s////7fgAH/n4AAAB////+f+AAvn////5////+f////n////5////+f////n6AD/x+gAAAf////H/gADx////8f////H////x////8f////H////x/gB/4f4AAAH////x/9gA8f////H////x////8f////H////hv///4XwA/4F8AAABfD/x8X/8APF8PPHxfDzx8Xw88fF8PPHxfDzwwAw/8MB4Af+AeAAAAHh/4fR7+AH0eHnh9Hh54fR4eeH0eHnh9Hh54YAYf+GAeAP/AHgAAAB4f8P8efsD/HgAA/x4AAP8eAAD/HgAA/x4AAAAADfAAHnn/gB4AAAAeC+C/Hn/gvx4AAL8eAAG/HgAAvx5AAb8eQAAAAAHgAD/z/wA+gAAAPoPAPz7/wD8+gAA/PvPDPz6AAD8+88M/PvPDDAAD4AB///4Af4AAAH+HwD5/78A+f4AAPn/nhn5/gAA+f+eGfn/nhh4AB+AAX//8AF+AAABfj8A8X4/sPF+AADxf///8X4AAPF////xf///8AAfoAB//+AAfgAAAH4/QfR+f+H0fgAB9H////R+AAH0f///5H////QAH+AAf//yAHwAAAB8P8P8fDfj/HwAA/x////8fAAD/H///+x////8ABfAAH3j+wB4AAAAeC+D/HgD9/x4AAP8f///+HgAA/x////Yf////AAHgAD7w/8A+wAAAPoPA/z6A//8+wAH/P/DDzj7AAE4/8MfsHPDD/wAB4AB/wZ+Qf+GHmH+DwL5/gb++f+GHvn/hh5x/4Yecf+GH/gAAAL4AAeAAf4AP+H/DDzx/g8A8f4AfvH/DD3x/wAAAf8MPPH/AD/wTww98AAPoAH+AH/h////4f4fQfH+AH/x////8f4AAAH////h/gAb8L////AAH+ABfAB/wX////F8P8PxfAD/8X////F8AAABf///8XwAA/B////wABfgAHgAJ+R////0eC/D9HgAb/R////0eAAAAH////R4AAf0f///9AAH4ADwAA/M////7PAHgWjwAA/o////6PAAAAD////s+AADfP///+wAA8AB4AAOGOGHnhjgB4AY4AAeGOGHnhjgAAAA4YeeGOAAABjhh54YAAeAAMAABCADDzwgQA8AMEAADDBDDzwwQAAAAEMPPCBAAAAwAw88MAAHAAA4AADAOAABwEAPADAPAAOAPAAAwDww88AAEOAAPDDzwAAAAAAAAAAAeAABgHgAA4DgB4AYHgAHAHgAAYB4YeeAAAHgAHhh54AAAAAAAAAAAPAAAWjwAAfo8AeBaD4AD9j4AANs////6AAHwAB///8IAAAAAAAAAAH4AAL5+AAP+Hgvw/R/YB/w/YAG+f////gAB4AA////2AAHgAAAB4AB+gAA8foAH/F8P8Pwf8A/4P8ADfH////wAA+gAP////AADwAAAA8gAf4AAPH+AD/h/h9B8G/Af8C/ABvwv///8AAf4AC////gAB5AAAAfYAF8AADxfAB/wf4PAPAH7P+AH7A34Aw88fAAH+AAPjzz4AA/wAAAH+AAeAAB9HgA/4H+DwL4B///AB/4b8AAAGf0AB/gADwAAeAAP8AAAB/gAHgAA/x4Af8A+g8D/A3//gA38N+AAAP/6AAXwAA8A8PoADfAAAATwAB4AAL8eAP+AHgvg/wA//wAA/e/AAAH//AAB4AAeCf/+AAngAAAB4AA+gAA/PoH/AB8P8P8AP/4AAP/fgAAz//gAA+AAMJf//gADwAAAA8AAf4AAPn+D/gAfj9B9AH/8AAH/PwAA7/+AAAfgAAEP//wAAAAAAAAAAF+AADxfh/wAX4/APAB//AAA3/4AA///AAAH6AAAD//4AAcAAAADAAAfgAB9H4/4AH+HwD4A//7AAB/8AAf/+AAAB/gAAB+YYAAOEAAABhgAHwAA/x8f8AA+g8A/Af8/4AA3+AAP/mAAAAQwAAAfMMAAD7AAAATwAB4AAP8eP+AAHgvgvwP+H8AAG/AAD/gAAAAAYAAACAAAAAvgAAAB4AA+wAH/Pv/AAB4f8P8H/A/YAAHgAD/wAAAAAAAAAAAAAAADwAAAAeAAf+GHvn//gAAeH/h9D/gP/AAB4AB/4YeYAAGAAAABAAAAAYAAAAHgAH/DD3x//wAAXw/8fB/wH/gAA+gAf8MPPAADCAAAAwAAAAMAAAAD6AB////8f/4AAH////wf4A34AAf4AH////gAB/gAAAYAAAAGAAAAB9gAX////F/8AAB////8F8AB+AAF+ABf///8AAX4AAAPAAAAAAAAAA+wAB////0f+AAAf////geAA/oAAfgAH////QAB+AAAH0AAAAAAAAALYAA////6P/AAAD/8//oPAAG2AADwAD////sAAfAAADfAAAAAAAAAAMAAOGHnhjhgAAAeGHngDgAADAAB4AA4YeeGAAHgAAABgAAAAAAAAAGAABDDzwwQwAAADww88AQAABgAAcAAEMPPCAADwAAAAwAAAAAAAAAAAAAAeBeAAAA8AAHC/AAA8wPABwAAAABueAAAYYeAADDwAAAMPOAAM8MAAPA/AAAAeAAD///ACHmh4A4QAAAAMzwAAMMPIABh4AAAGHngAOeGAAH//9AAAPsAB///wA3///AP8AAABn//sAC///AB/+wAAH//wAH//7AD///wAAH/AAf//9AH///4C+DkAAf//+ABf//wA//8AAD//+AB///wA///4AAD/wAE///wA///+APBzgAH///AAH//4AP//AAA///oAX//8AP//+AAB/4AAGAf+AH///gDwf4AA///wAB//8AH//gAAf//+AB//+AC+ZPgAA/8AADC/fAAwwPoA8F8AAvweYAAfeeABD3wAAP/P/AA/MfAAPEz6AAf/AAAAAHwAGGh4AfQeAAP8AAAAPoAAAB58AAC/nngAfmH0ADwB/gAP/wAAAAA8AAAAeAP8PgAD/oGAAH/ngAAA/AAAPwB4AH6D/AA8AX4AH/9AAAAAfAAAAHgC/n5gAf//4ABfzwgAAP0AAD54eAB/h/wAfQB+AD//wAAHQP4AAz/8APz+wwH///AAH//YABP/DAA+8PoAXw/8AP8AfAB/74AAHgH+AG///gD///8A///4AB//8AAnvh4Af//+AB//+AC/AHgAf88AAD///AB///oA////AH//+AAf//AAT//8AP///gAf//AAPwD6ACePAAB///wAf//4Af///gA8A/wAP//wAB//+QD///4AH//wAD4B/gAPDwAA///4AD//+AP///wADoH8AH/h9AA///sA/8/8ADf/8AA8Af4AAB9AAP//8AAeLvgDnj55AAAA+AB/w/wAf//3AL+eeAAh5/QAfYP+AAA/wAH/QMAAAAF8ATw+8gAAAHgAf4L8ADD9zgA/AHoAA8/8AP+zfAAAL8AB/gAAAAAB/gAAf4AAAAD4AF8M/AABv5wAfnh+AAAC+AD/4vgAAA/AAX4PMADzw/4AAF+AAGF++AAfGfgAAD8AAP7w/gAPPfAA///4AAAPgAB///gA///+AAAfgAAwD/wAP//wAAA/AAD///4AH//wAL//+AAADwAA///4AP//+gAAHwACf//4AH//9AAAPgAA///+AD//8AA///oAAB9AAP///AL///gAAB4AA///6AB///wAADwAAH///AB///QAf//0AAA+wADP//YDf//8AAA+gAP//+AAb//8AAB9AAA///gAf//oAHC/DAAAGYAABmeAAYe2HAAAeYAB///gAAMPOAAA+wAADDzwACeGGAAh+hgAAADAAA3PAADD8wgAADMAAOF+AAAGHmAAAGYAABh54AAPDDAAGAMAAAAQwAAGGAAAAAAAAAAAAAAAAAAAAMAAAeGHngMPPDCAAAAAADAGAAAAYeAADwwAAAAAAAAAAAAAAAAAAAGAAAPnL70H////wAAAAABhjDAAAEfAAAfEAAAAAAAAAAAAAAAAAAADDAAH7r57Tjzww8AAAAAATwngAAGf0AAX8wAAAAAAAAAAAAAAAAAAAngAB66/9dp/5YeAAAAAAB4DwAADf/AAH/2AAAAAAAAAAAAAAAAAAADwAAf6+e+R+8sPAAAAAAAeA8AAB//wAB//wAAAAAAAAAAAAAAAAAAA8AAGOPfTAe/PH0AAAAAAHgPAAA/+4AAO/+AAAAAAAAAAAAAAAAAAAPAAAWHnjgPvjT3AAAAAAD6H0AAf+YAAAz/wAAAAAACHnhgAAAAAAAH0AALgAB0P3n19wAAAAAB9j7AAF/IAAACf0AAAAAABDzwwAAAAAAAD7AADoA8dTzww84AAAAAA+x9gAC/kAAAAT+gAAAAAAn//+QAAAAAAB9gAAyAeMcAAAAAAAAAAALYWwAAPwAAAAAfgAAAAAAD///8AAAAAAAWwAAaQPiXBzl8KAAAAAAAMAYAAD4AAAAAD4AAAAAAA////AAAAAAAAYAAEsH4Hw9181gAAAAAAGAMAAA+gAAAAC+AAAAAAAH//+wAAAAAAAMAAAHD+B4ddf+sAAAAAAAAAAAAf4AAAAA/wAAMAAAHnhh4AAAAAAAAAAAHx/w8P9fPfAAAAAAAAAAAAP/AAAAAf+AAGGAAAzww8AAAAAAAAAAAD488fTHHvpgAAAAAAAAAAAD/gAAAAD/gABPAAAAAAAAAAAAAAAAAAA8OGPsAAAAAAAAAAAAAAAAA34wAAAY/YAAHgAAAAAAAAAAAAAAAAAAewADnDDzwwgAAAAAAAAAAAB/4AAAD/wAAB4AAAAAAAAAAIAAAAAAAH+AA/x////8AAAAAAAAAAAA/+IAAI/+AAAeAAAAAAAAAAGAAAAAAABnhh54488MPAAAAAAAAAAAAP//AAH//gAAPoAAAAAAAAADAAAAAAAAT1588af+WHgAAAAAAAAAAABH/wAB/8QAAH2AAAAAAAAAB4AAAAAAAB66/fEfvLDwAAAAAAAAAAAAB/4AAP/AAAD7AAAAAAAAAA+gAAAAAAA+uvvQHvzx9AAAAAAAAAAAAAx8AAB8YAAAtgAAAAAAAAAb4AAAAAAAfuvn9D7409wAAAAAAAAAAAAAeAAAPAAAAAwAAAAAAAAAAMAAAAAAAHLL/xz959fcAAAAAAAAAAAAAPAAAB4AAAAYAAAAAAAAAAGAAAAAAAAhh54Y88MPOAAAAAAD/wAAA/8AAAP/ADgD/wAAA/8AOAP/ADgD/wAAAAAAOAAPAAAAAAAAB/4AYAf+AEAH/gB8B/4AQAf+AHwH/gB8J/4AcAYAAHwAHgAAAAAAQA///vA///7gD////D///uA////8P////E////g+AAD8AB8AAAAABsAf///4f///8B////x////wf////H////yf///8fgAB/AAfgAAAAA/AP///+H////g////8f///+H////x////8P////H4AA/wAF4AAAAAPwH////x////4f////H////h////8f////H////x+AAP8AAeAAAAAD8D/wA/8/8AP/L/AD/z/wA/8/8AP/P/AD/y/wA/8/gAD/AAHgAAAAA/B/4Af+f+AH/n+gB/5/4Af+f+AH/n/gB/5/oAf+f4AA/gAB4AAAAAfwf8AP/H/AAfx/QAAAf8AB/H+AAAB/gAAAf0AA/H+AAPwAAegAAAAP8H+AA/x/wAH8f4AAAH+AAPx/gAAAf4AAAH+AABh/gAH8AAH4AAAAD/B/AAP8fwA//H8AAAB/AAD8fwA/8H8AP/B/AAAAfwA//AAB+AAAAA/wfgB//H////h+AAAAfgAA/H///+B////gfgB/4H8Af/wAAfgAAAAP4H8A//x////wfgAAAH4AAPx////gf///4H4H//B////8AAH4AAAAD8B////8f///8H4AAAB+AAC8f///4H///+B+D//4f////AAB+AAAAA/Af////H////h+AAAAfgAAPH///8B////Afg///H////wAA/gAAAAPwH////x/B/58fwAAAH4AADx/B/4Afwf+AH4H//x////8AAf4AANgD8Bf///8XgAAPF8AAABeAAA8XgAAAF4P/ABeD/w8Xw/8fAAH+AAH8B/AHx/4fR5AAH0fn/gAHh/4fR4AAAAeQAAAHwAAHR4f+D0AB/gAB//7wB4/8D8fP/D7H//wAx8/8PsfP/ACHgAAAB+f8D8eAAA/AAfwAAf//8AeQAA/H////g////8f///+H///+x4AAAAP////HgAAPwAH4AAH//+AHoAAPx////4P////H////h////8egAAAD////x6AAD8AB+AAD///kB+AAD8f///8B////x////wf////H4AAAAf///8fgAA/AAfgAA///wAPgAA/D///uAP///8P//+4D////w+AAAAD////D4AAPwAHwAAH//wgB4AAfwf+AHAH/gB/B/4AcAf+AH8HgAAAB/4AfgeAAH8ABgAAA+AAQA8AAH4P/ADAAfwA/g/8AMAP/AD+DwAAAAf8APwPAAB+AAAAAADAAAAAAAAMAAAAAAD8AAwAwAAMAP/ADAD/wAwA/8AMAP/ADAD/wAgA/8AIAYAAHgEAAAAB/gAeAeAAHgH/gB4B/4AeAf+AHgH/gB4B/4AeAf+AHg+AAH4PAAAAD/8//g/wAD4P///+D////w////4P///+D////w////8fgAD/H4AAAB////8f+AB/H////x////8f////H////x////8f////H4AB/x+AAAAf////H/wA/x////8f////H////x////8f////H////x+AA/4fgAAAH////x/4AP8f////H////x////8f////H////x////8/gAfsP4AAAD/34/8/+AD/P/AD/z/wA/8/8AP/P/AD/z/wA/4/8/P+f4AP+H+AAAB/48f+f/wA/n/gB/5/4Af+f+AH/n/gB/5/4Af4D+Hn+H/AH/B/gAAAf8PJ/H/+APx/wAH8f4AB/H/AAfx/wAH8f8AAAAAB7AB/gD/gf4AAAH+D0Px/vwD8f4AA/H+AAfx/gAD8f4AB/H+AAAAAAfgAfwD/wH8AAAB/A/D8fx+w/H8AAPx/AD/8fwAA/H8AP/x/AD/wAAH4AH///4B+AAAAfgPw/H4P+Px+AAD8fwB//H4AAPx/AH/8fwB/4AAB+AB///8AfgAAAH4D8Px+B/z8fgAA/H////x+AAD8f////H////gAAfgAf///AH4AAAB+A/C8fgP+vH4AALx////8fgAAvH////h////8AAH4AH///wB+AAAAfgPwPH4D/zx+AAA8f////H4AADx////4P////AAD+AB/B/8AfgAAAH4H8Dx+B/48fgAAPH////h+AAA8f///8C////wAB/gAXg//AF4AAABeD/A8XgP+PF4AADxfD/wAXgAAAF8P/+AAD/x8AAf4AB4B/4AeH/gAHg/wPR4B/z0eH/g9Hh/4AB4f+AAeH/vwAAAAPQAH+AAeAH/AHz/wAh4P8D8eAP+/Hz/wfx4AAAAfP/ACHgAB+wA/8H8AB/AAHgAn5B////8eD+A/HgBv/x////8eAAAAH////x4AAP8P////AAfgAB6AA/4f////Ho/APx6AB/8f////HoAAAB////8egAB/X////wAH4AAfgAH/H////x+PwD8fgAP/H////x+AAAAf////H4AAP1////8AB+AAD4AA/w////8PB4A+DwAB/g////4PAAAAD////w0AAD9P////AAPAAAeAAH4H/gB+BwYAfgcAAH4H/gB+BwAAAAf+AH4HAAB/B/4AfgACAAAPAAD4H/wA+A4AADwOAAD8D/wA/A4AAAAP/AD4DgAAPg/8APwAAAAAAAAADAAAAAwOAAA8AAAAGAAAAAwA/8AMAAfAAAD/wAAAAAAAAAAAAAEAAB4BAAAeBwYAfgBgADwBgAAeAf+AHgAHgAAB/4AcAAAAAAAAAAAPAAA+DwAAPg8HgD4D8AB+B8AAPw////4AB+AAB////gAAAAAAAAAAH4AAfx+AAH8fj8A/B/gA/g/gAH8f////AAfgAA////4ABgAAAAIAAB+AAP8fgAD/Ho/APwf8Af4P8AD/H////wAF4AAP///+AAwAAAAEAAAfgAD/H4AB/x4P4D8H/gP+H/gB/x////8AAeAAH////gAJgAAAAMAAP4AA/z+AA/4eD/A/D/wH/B/wA/8f8AP/AAHgAD/wA/4AA8AAAAHgAH+AAP5/gAf8Hg/wPQf8D/gf8Af+AAAH/gAB4AA/4AH+AAPAAAAB4AB/gAD8f4AP+F4P8DwD/h/wD/gP/AAAD/wAAegAP8AP/AABgAAAAMgAf4AA/H+AH/B+B/A8Af8/4Af8H/gAAD/wAAH4AD+B//gAABAAAAAYAH8AAPx/AD/gfgPwPADf/8ADfj/wAAH/wAAB+AA/B//4AAAgAAAAMAB+AAD8fgB/wH4D8LwAD/+AAD//4AAP/mAAAfgAHg//8AAAAAAAAAAAfgAA/H4A/4B+A/D8AA//gAAf/8AAP/AAAAH4AAAP/8AAAOAAAADwAH4AALx+Af8AfgPw/AAf/wAAD/+ACf/AAAAB+AAAD/+AAAHwAAAB+AB+AAA8fgP+AH8D8PwAP/8AAA//ABf/gAAAA/gAAAf/AAAB8AAAA/gAfgAAPH4H/AB/g9D8AH//gAAH/gA/9wAAAAPwAAAHgAAAB/AAAAf4AF4AADxeD/gAf8PJ/AD//8AAD/wAX8wAAAAAAAAAAAAAAA/wAAAH+AAeH/g9Hh/wAH/jx/4B/zfgAAf4AB8f+AAAA/AAAA8AAAAP8AAAB/gAHz/wfx9/4AA/9+P/A/4D9gAH8AAfP/ACAAfwAAAfgAAAD/AAAAfwAB////8f/8AAH////wf8Af4AB+AAH////wAH4AAAP8AAAAfgAAAP4AAf////H/+AAB////8H+AD+AAfgAB////8AB+AAAD/AAAAAAAAAD8AAH////x//AAAf////B/AAfgAH4AAf////AAfgAAA/gAAAAAAAAA+AAA////4P/gAAD/8//gPgAH4AA8AAD////wAH4AAAPgAAAAAAAAAHAAAH/gB+B/wAAAH+AB4BwAD8AAIAAAf+AH4ABgAAAB4AAAAAAAAAAgAAD/wA/A/wAAAA/AAMA4AAOAAAAAAP/AD4AAAAAAAMAAAAAAAAAAAAAAAH4GAAAMAAAD8AAAcA/AAA4AAAAPAHwAAf+AAD/wAAAP/AAAAAP4AAD8DwAAGAAAD//gAPgH4AAfAAAAP8A+AAP/AAB/4AAAH/gBAAAH/gAH//8AADeAAB//+gD///wAPwAAAB///wAH//gA//4AAD///4AD//wAD///gABvwAAf//4A///+AH8AAAAf//8AD//8AP//AAA///+AB//8AA///4AA38AAP//+AP///gD/AAAAP///AB///QD//wAAP///gAf//AAP//+AAb/QAD/gfgD///4A/weAAD//+gAf//sA//9AAD///4AH//wAH+D/gAN/8AAPwD+A/8P/AP8HoAA/+AQAH+AGAHwfwAA/gD+AB//8AD/g/wAG//AAAAD/gH/h/4D+B+AAPoAAAB/AAAA4D8AAPwB/gAf/vAA/4P4ADf/wAAAAf4AAAH+A/AfgAD9/gAAfgBwAAA/AAD8AP4AH4DwAP8B+ABvz8AAAAP+AAAB/gPwH/4C//8AAH8A+AAAPwAA/Af+AB/48AD+AfgAX4/AABg//AA/wP4D8B/8An//wAB///gAAD/wAP4P/AA/8fAA/AH4AB8fwABgf/gAH//+A////AF//+AAf//8AAB/4AC///gAf//0APwB+AAOP8AAz//4AB///gP///wBn//wAH///AAP//AAP//4AH///AD8AXgAAD/AAL//8AAf//4C///8AMD/8ABf//wAH//4AD//+AB///wA/AB4AAA/wAE//+AAD//+AP///AAwf/gAHx/4AB//+AA+APgAP//8APwAeAAAP4ABf/+AAAHw/gAB/4AAAAf8AB4/8AAP//AAPAH4AD4B/AC8AHgAAD8AAH7/AAAAAHoAA/8AAAAD/AAeA/AAD/4AADwB+AAcAPwAPHx6AAA/AAB9AAAAAAB4AAD+AAAAB/wAHv/wAB/8AAA8B/gAAAH8AD58/gAAPwAAf/AIAQA8+AAAfgAAfgH8AB//8AAA/AAAPg/4ADAD/AA///4AAD8AAH//9AN///gAAH4AAf8D8AAf//AAAPwAAD//+ABv//wAP//+AAA/AAB///4D///4AAB+AAH///AAH//wAAD8AAA///gAX//8AD///gAALwAAP//+A///+AAAfgAA///wAB//8AAA/AAAH//wAB//+AAf//wAAAYAAD///gP///AAAF4AAP//0AAf/+AAALwAAE//5AAP//AAD8D8AAAAAAB/gHwD+A/gAAAAAAB//wAAP/AAAAAYAAA/wAgAAH/gAB+B+AAADwAAHgD4AfwP8AAAAAAAH4AAAA/gAAAAAAAAH4AQAAD/wAAGAMAAAB8AAAH4AAAAAAAAAAAAAAAAAAAAMAAAH/gBj/AD/wAAAAAADwHgAAB+AAAA/AAAAAAAAAAAAAAAAAAAAHgAAD/3g9////4AAAAAAB+D8AAA/4AAA/4AAAAAAAAAAAAAAAAAAAD8AAB/6EffwA/9AAAAAAA/h/AAA//AAAf/gAAAAAAAAAAAAAAAAAAB/AAA/+uP345//QAAAAAAf4/wAAf/wAAH/8AAAAAAAAAAAAAAAAAAA/wAAf+oX9/Jv/0AAAAAAH+P8AAP/4AAA//gAAAAAAAAAAAAAAAAAAP8AAP/p7/eLn/1AAAAAAB/j/AAH/4AAAD/8AAAAAAAAAAAAAAAAAAD/AAH/gB/3Cj//QAAAAAAfw/gAB/4AAAAP/AAAAAAAPgB/AAAAAAAA/gAB/gAf9/J/8UAAAAAAP4fwAA/4AAAAA/4AAAAAAHwA/4AAAAAAAfwAAfwAD+AA/8AAAAAAAD8H4AAP8AAAAAH+AAAAAAD///+AAAAAAAH4AAH8A8/AAAAAAAAAAAA+B8AAD+AAAAAA/gAAAAAA////AAAAAAAB8AAB+AfPgB/7wcAAAAAAHAOAAA/gAAAAAP4AAAAAAP///wAAAAAAAOAAAfAPzwA/9CPAAAAAAAgBAAAP4AAAAAD+AAAAAAD///8AAAAAAABAAAHgG84Af/XHwAAAAAAAAAAAC+AAAAAA+gAAPAAAAB/4AAAAAAAAAAAB8D/PgP/UL8AAAAAAAAAAAAPgAAAAAPgAAH4AAAA/8AAAAAAAAAAAAYhvzEH/09/AAAAAAAAAAAAD9wAAAB34AAD+AAAAAAAAAAAAAAAAAAGwH8WAAAAAAAAAAAAAAAAAAf/AAAB/8AAB/gAAAAAAAAAAAAAAAAAAiAAEQ/wA/8AAAAAAAAAAAAH/8AAB//AAAf4AAAAAAAAAHgAAAAAAAHAAA4f///+AAAAAAAAAAAAA//AAAf/gAAH+AAAAAAAAAD8AAAAAAAAB/4AX8AP/QAAAAAAAAAAAAH/gAAD/wAAB/AAAAAAAAAB/gAAAAAAAC//gd+Of/0AAAAAAAAAAAAD/8AAB/+AAA/gAAAAAAAAAf4AAAAAAAB/+EPfyb/9AAAAAAAAAAAAA//AAAf/gAAPwAAAAAAAAAH8AAAAAAAAv/uH3i5/9QAAAAAAAAAAAAD/gAAD/gAAD4AAAAAAAAAB8AAAAAAAAf/oT9wo//0AAAAAAAAAAAAAOAAAADgAAAcAAAAAAAAAAPAAAAAAAAL/55/fyf/FAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAABgAAAAAAAB/4AfgAP/AAAAAAAAAAMzAqqB3cGZgVVBEQAzA=="
+};
+const ASSET = {}; for (const k of Object.keys(ASSET_B64)) ASSET[k] = b64ToBytes(ASSET_B64[k]);
+
+
+// QUELLE_D - Quelle Demo (Browser-Port, fehlende data.murks selbst erzeugt)
+const W = 320, H = 256, START_LINE = 0x2a, FETCH_BYTES = 40;
+const PLANE_SIZE = 40 * 512;
+const BITPLANES = 0x2f000;
+const BITPLANES2 = BITPLANES + PLANE_SIZE * 3;
+const COPPER = 0x4e000;
+const COLORS1 = 0x7c560, COLORS2 = 0x7d000, MASK = 0x7da00;
+const BUFFER = 0x26500, BUFFER1 = 0x7b900;
+const BUFFER_SIZE = 48 * 25;
+const SOUND = 0x60000;
+const X_TAB = SOUND - 640 * 4, Y_TAB = X_TAB - 640 * 4;
+const Q_BASE = Y_TAB - 16220;
+const FONT_BASE = Q_BASE - 15000;
+const HOP_BASE = FONT_BASE - 636;
+const LOGON_BASE = HOP_BASE - 13220;
+const MEHMET_BASE = LOGON_BASE - 2416;
+const KOPF_NUMS = HOP_BASE - 256;
+
+const ASCII = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!?:;0123456789/(),-.'{} ";
+const MESSAGE = "\x00        AMIGA 500 \x09\x01 \x02 \x00    \x01WOLLEN SIE  \x02 ARBEITEN ? \x00          \x02 SPIELEN ? \x00          \x02 MALEN ? \x00          \x02 MUSIZIEREN ? \x00          \x02 ANIMIEREN ? \x00          \x02 DANN KAUFEN SIE AM BESTEN EINEN\x00        AMIGA 500 \x09\x01 \x02 \x00    \x02 HIER BEI\x01QUELLE\x02 NUR 898 DM\x09\x01 \x02 \x00    \x02\x02 COMPUTER FUER ALLES   AMIGA 500 \x09\x02 NUR  898 DM   AMIGA \x02FUER ANFAENGER UND FORTGESCHRITTENE \x00     \x02 DER BESTE IN SEINER KLASSE \x00        \x02 TECHNISCHE DATEN:   \x00        \x024096 FARBEN  ,  7.14 MHZ  ,  SUPER SCHNELLER GRAFIK-CHIP  ,  SUPER SOUND-CHIP  ,  CO-PROZESSOR  ,  512 KB AUFRUESTBAR AUF 10 MBYTE  ,  BEHERRSCHT SPRACHAUSGABE !!   UND NOCH VIELES MEHR !!!   \x00       \x02NUR  898 DM  \x02  HIER BEI QUELLE\x01ERHAELTLICH\x02(OHNE POWERPACK) AMIGA 500 COMPLETT MIT MAUS , DISKETTENLAUFWERK , SYSTEM-SOFTWARE , UND BUECHER FUER NUR 898 DM\x09\x02 \x00      \x02MIT POWERPACK FUER  NUR 1098 DM     \x00    \x02POWERPACK ENTHAELT ZUSAETZLICH NOCH EIN ENGLISCH-KURS , EIN GEOGRAPHIE-KURS , ZWEI SPIELE ,  EIN TEXTPROGRAMM SOWIE AUCH EIN DATENPROGRAMM             \xff\xff";
+
+const COLORDEFS1 = [
+  [0x100,0x000],[0x001,0xf00],[-0x100,0xf0f],[-0x001,0x00f],
+  [0x010,0x000],[0x100,0x0f0],[-0x010,0xff0],[-0x100,0xf00],
+  [0x001,0x000],[0x010,0x00f],[-0x001,0x0ff],[-0x010,0x0f0]
+];
+const COLORDEFS2 = [[0x111,0x000],[-0x111,0xfff]];
+const COLOR_MAP = [0x000, 0xade, 0x8be, 0x69c, 0x47a, 0x268, 0x136, 0x00f];
+const BL_COLORS = [
+  0x000,0x5ae,0x69f,0x48d,0x26c,0x35a,0x459,0x027,
+  0x000,0x49e,0x58f,0x37d,0x15c,0x24a,0x349,0x017,
+  0x000,0x38e,0x47f,0x26d,0x04c,0x13a,0x239,0x017,
+  0x000,0x27e,0x36f,0x15d,0x03c,0x02a,0x129,0x007,
+  0x000,0x16e,0x25f,0x04d,0x02c,0x01a,0x019,0x007,
+  0x000,0x04b,0x13c,0x02a,0x009,0x007,0x006,0x004
+];
+
+let CHAR_POS = 0, ACT_POS = 32, NEXT_CHAR = 0, BLT_CON0 = 0x09f0;
+let NEWPOS_ONE = 0, NEWPOS_TWO = 384 * 2;
+let KOPF = 0, KOPF_HOCH = 0, KOPF_AGAIN = 0, KOPF_ZEIG = KOPF_NUMS;
+let UP1 = 40 * 256, UP2 = 0, BPL1 = -80, BPL2 = 0;
+let HOP_ZEIGER = HOP_BASE;
+let blendCount = 0, blendDir = 1, blendTimer = 0;
+let frameCount = 0;
+let frameMod1 = 0, frameMod2 = 0;
+let BLEND_COLORS = [0,0,0,0,0,0,0,0];
+
+function again(a3, table, d7) {
+  for (let outer = 0; outer <= d7; outer++) {
+    let a1 = 0;
+    while (true) {
+      let d1 = table[a1][0] & 0xffff, d2 = table[a1][1] & 0xffff; a1++;
+      for (let i = 0; i <= 15; i++) {
+        wr16(a3, d2); a3 += 2; wr16(a3, d2); a3 += 2;
+        d2 = (d2 + d1) & 0xffff;
+      }
+      d1 = table[a1][0] & 0xffff; d2 = table[a1][1] & 0xffff; a1++;
+      for (let i = 0; i <= 15; i++) {
+        wr16(a3, d2); a3 += 2; wr16(a3, d2); a3 += 2;
+        d2 = (d2 + d1) & 0xffff;
+      }
+      if (a1 >= table.length) break;
+    }
+  }
+}
+function colorTable() {
+  again(COLORS1, COLORDEFS1, 2);
+  again(COLORS2, COLORDEFS2, 10);
+}
+function buildViewCopper(d1) {
+  let a1 = COPPER;
+  wr32(a1, 0x100ffffe); a1 += 4;
+  let d2 = 0x00e0;
+  for (let i = 0; i < 3; i++) {
+    wr16(a1, d2); a1 += 2; d2 += 2;
+    wr16(a1, (d1 >>> 16) & 0xffff); a1 += 2;
+    wr16(a1, d2); a1 += 2; d2 += 2;
+    wr16(a1, d1 & 0xffff); a1 += 2;
+    d1 = (d1 + PLANE_SIZE) >>> 0;
+    d2 = (d2 + 4) & 0xffff;
+  }
+  return a1;
+}
+function buildView2(d1, a1) {
+  let d2 = 0x00e4;
+  for (let i = 0; i < 3; i++) {
+    wr16(a1, d2); a1 += 2; d2 += 2;
+    wr16(a1, (d1 >>> 16) & 0xffff); a1 += 2;
+    wr16(a1, d2); a1 += 2; d2 += 2;
+    wr16(a1, d1 & 0xffff); a1 += 2;
+    d1 = (d1 + PLANE_SIZE) >>> 0;
+    d2 = (d2 + 4) & 0xffff;
+  }
+  return a1;
+}
+function cUpper(a1) {
+  wr16(a1, 0xfffe); a1 += 2;
+  wr16(a1, 0x180); a1 += 2;
+  wr16(a1, 0); a1 += 2;
+  return a1;
+}
+function buildCopper() {
+  let a1 = buildViewCopper(BITPLANES);
+  a1 = buildView2(BITPLANES2, a1);
+  let d0 = 255;
+  let d1 = 0x2c01, d2 = (0x2c01 + 72 - 4) & 0xffff, d3 = (0x2c01 + 168 - 4) & 0xffff;
+  let d4 = (0x2c01 + 212 - 4) & 0xffff, d5 = (0x2c01 + 116 - 4) & 0xffff, d6 = 0x2c1f;
+  let a3 = COLORS2 + 64;
+  for (let i = 0; i <= 255; i++) {
+    wr16(a1, d1); a1 += 2; wr16(a1, 0xfffe); a1 += 2;
+    wr16(a1, 0x18e); a1 += 2; wr16(a1, rd16(a3)); a3 += 2; a1 += 2;
+    wr16(a1, d6); a1 += 2; wr16(a1, 0xfffe); a1 += 2;
+    wr16(a1, d2); a1 += 2; a1 = cUpper(a1);
+    wr16(a1, d5); a1 += 2; a1 = cUpper(a1);
+    wr16(a1, d3); a1 += 2; a1 = cUpper(a1);
+    wr16(a1, d4); a1 += 2; a1 = cUpper(a1);
+    d1 = (d1 + 0x100) & 0xffff; d2 = (d2 + 0x100) & 0xffff; d3 = (d3 + 0x100) & 0xffff;
+    d4 = (d4 + 0x100) & 0xffff; d5 = (d5 + 0x100) & 0xffff; d6 = (d6 + 0x100) & 0xffff;
+  }
+  wr32(a1, 0xfffffffe);
+}
+function colorScroll() {
+  let a2 = COLORS1, a3 = COLORS1;
+  NEWPOS_ONE = (NEWPOS_ONE + 4) & 0xffff;
+  a3 = COLORS1 + NEWPOS_ONE;
+  if (NEWPOS_ONE === 384 * 2) NEWPOS_ONE = 0;
+  NEWPOS_TWO = (NEWPOS_TWO - 2) & 0xffff;
+  a2 = COLORS1 + NEWPOS_TWO;
+  if (NEWPOS_TWO === 0) NEWPOS_TWO = 384 * 2;
+  let a1 = COPPER + 70;
+  for (let i = 0; i <= 252; i++) {
+    wr16(a1, rd16(a3)); a3 += 2; a1 += 8;
+    wr16(a1, rd16(a2)); a2 += 2; a1 += 8;
+    wr16(a1, rd16(a3)); a1 += 8;
+    wr16(a1, rd16(a2)); a1 += 20;
+  }
+}
+function blendOut() {
+  if (blendCount >= 96) return;
+  const off = blendCount;
+  blendCount += 16;
+  for (let i = 0; i < 8; i++) BLEND_COLORS[i] = BL_COLORS[off / 2 + i] & 0xfff;
+}
+function blendIn() {
+  if (blendCount <= 0) return;
+  blendCount -= 16;
+  const off = blendCount;
+  for (let i = 0; i < 8; i++) BLEND_COLORS[i] = BL_COLORS[off / 2 + i] & 0xfff;
+}
+function updateBlend() {
+  blendTimer++;
+  if (blendTimer < 6) return;
+  blendTimer = 0;
+  if (blendDir > 0) {
+    if (blendCount < 96) blendOut(); else blendDir = -1;
+  } else {
+    if (blendCount > 0) blendIn(); else blendDir = 1;
+  }
+}
+
+// --- generated missing assets ------------------------------------------------
+function fontPixel(ch, px, py) {
+  const idx = ASCII.indexOf(ch);
+  if (idx < 0) return 0;
+  const group = Math.floor(idx / 10), rem = idx % 10;
+  let v = 0;
+  for (let p = 0; p < 3; p++) {
+    const off = FONT_BASE + p * 5000 + group * 1000 + py * 40 + rem * 4 + (px >> 3);
+    if (rd8(off) & (0x80 >> (px & 7))) v |= 1 << p;
+  }
+  return v;
+}
+function writePixelPlanes(planes, planeStride, rowStride, widthBytes, x, y, value) {
+  if (x < 0 || y < 0 || x >= widthBytes * 8) return;
+  const bo = x >> 3, bit = 0x80 >> (x & 7);
+  for (let p = 0; p < 3; p++) {
+    const off = p * planeStride + y * rowStride + bo;
+    if (value & (1 << p)) planes[off] |= bit; else planes[off] &= ~bit;
+  }
+}
+function drawTextPlanes(planes, planeStride, rowStride, widthBytes, text, x0, y0, sx, sy, mainColor, shadowColor) {
+  for (let ci = 0; ci < text.length; ci++) {
+    const ch = text[ci];
+    for (let py = 0; py < 25; py++) {
+      for (let px = 0; px < 32; px++) {
+        const v = fontPixel(ch, px, py);
+        if (!v) continue;
+        const dx = Math.round(px * sx), dy = Math.round(py * sy);
+        if (shadowColor) writePixelPlanes(planes, planeStride, rowStride, widthBytes, x0 + ci * Math.round(32 * sx) + dx + 1, y0 + dy + 1, shadowColor);
+        writePixelPlanes(planes, planeStride, rowStride, widthBytes, x0 + ci * Math.round(32 * sx) + dx, y0 + dy, mainColor || v);
+      }
+    }
+  }
+}
+function generateAssets() {
+  // FONT: use same 3-plane 40x25 font format from repo (HOPPER_D/FONT)
+  const fb = ASSET.FONT;
+  for (let i = 0; i < 15000; i++) wr8(FONT_BASE + i, fb[i]);
+  // KOPF_NUMS 0..255
+  for (let i = 0; i < 256; i++) wr8(KOPF_NUMS + i, i);
+  // HOP table: 20 values spaced 16 bytes, gentle vertical bounce
+  for (let i = 0; i < 636; i++) wr8(HOP_BASE + i, 0);
+  const bounce = [0,1,2,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,2,1];
+  for (let i = 0; i < 20; i++) wr8(HOP_BASE + i * 16, 150 + bounce[i]);
+  // LOGON picture 288x113 (3 planes, 36-byte rows) generated with the font
+  for (let i = 0; i < 13220; i++) wr8(LOGON_BASE + i, 0);
+  // draw into MEM directly at LOGON layout
+  drawTextPlanes(MEM, 113 * 36, 36, 36, 'QUELLE', 0, 12, 1.5, 1.5, 7, 2);
+  drawTextPlanes(MEM, 113 * 36, 36, 36, 'AMIGA 500', 36, 76, 0.75, 0.75, 7, 2);
+  // fix base offset: drawTextPlanes used MEM offset 0 instead of LOGON_BASE
+  for (let p = 0; p < 3; p++) {
+    for (let i = 113 * 36 - 1; i >= 0; i--) {
+      wr8(LOGON_BASE + p * 113 * 36 + i, rd8(p * 113 * 36 + i));
+      wr8(p * 113 * 36 + i, 0);
+    }
+  }
+  // MEHMET picture 160x40 (3 planes, 20-byte rows) generated with the font
+  for (let i = 0; i < 2416; i++) wr8(MEHMET_BASE + i, 0);
+  drawTextPlanes(MEM, 40 * 20, 20, 20, 'MEHMET', 2, 8, 0.8125, 1.0, 7, 3);
+  for (let p = 0; p < 3; p++) {
+    for (let i = 40 * 20 - 1; i >= 0; i--) {
+      wr8(MEHMET_BASE + p * 40 * 20 + i, rd8(p * 40 * 20 + i));
+      wr8(p * 40 * 20 + i, 0);
+    }
+  }
+  // Q bobs: 6 frames 48x25, 3 planes, 900-byte frame blocks with 30-byte row padding
+  for (let i = 0; i < 16220; i++) wr8(Q_BASE + i, 0);
+  for (let f = 0; f < 6; f++) {
+    for (let py = 0; py < 25; py++) {
+      for (let px = 0; px < 48; px++) {
+        const dx = px - 23.5, dy = py - 12;
+        const ang = Math.atan2(dy, dx) + f * Math.PI / 3;
+        const rad = Math.sqrt(dx * dx + dy * dy);
+        const star = 8.5 + 2.5 * Math.cos(6 * ang);
+        let col = 0;
+        if (rad < star) col = (rad < star - 2.5) ? 7 : 2;
+        if (!col) continue;
+        for (let p = 0; p < 3; p++) {
+          const rowBase = Q_BASE + p * 5400 + f * 900 + 30 + py * 36;
+          if (col & (1 << p)) wr8(rowBase + (px >> 3), rd8(rowBase + (px >> 3)) | (0x80 >> (px & 7)));
+        }
+      }
+    }
+  }
+  // MASK = OR of Q planes
+  for (let i = 0; i <= 5400; i++) {
+    wr8(MASK + i, rd8(Q_BASE + i) | rd8(Q_BASE + 5400 + i) | rd8(Q_BASE + 10800 + i));
+  }
+  // KOPF_NUMS is inside LOGON region; re-write after LOGON generation
+  for (let i = 0; i < 256; i++) wr8(KOPF_NUMS + i, i);
+}
+
+// --- screen content ----------------------------------------------------------
+const staticPF1 = [new Uint8Array(40 * 256), new Uint8Array(40 * 256), new Uint8Array(40 * 256)];
+function buildStaticPF1() {
+  // QUELLE logo copied from font: Q U E L L E at row21, bytes 8,12,16,20,24,28
+  const letters = 'QUELLE';
+  for (let i = 0; i < 6; i++) {
+    const ch = letters[i];
+    const idx = ASCII.indexOf(ch);
+    const group = Math.floor(idx / 10), rem = idx % 10;
+    for (let p = 0; p < 3; p++) {
+      const srcBase = FONT_BASE + p * 5000 + group * 1000 + rem * 4;
+      for (let y = 0; y < 25; y++) {
+        for (let k = 0; k < 4; k++) {
+          const dst = (21 + y) * 40 + 8 + i * 4 + k;
+          if (dst < staticPF1[p].length) staticPF1[p][dst] |= rd8(srcBase + y * 40 + k);
+        }
+      }
+    }
+  }
+  // MEHMET picture rows 214..253, x80..239 (20 bytes at byte offset 10)
+  for (let p = 0; p < 3; p++) {
+    for (let y = 0; y < 40; y++) {
+      for (let k = 0; k < 20; k++) {
+        const dst = (214 + y) * 40 + 10 + k;
+        if (dst < staticPF1[p].length) staticPF1[p][dst] |= rd8(MEHMET_BASE + p * 800 + y * 20 + k);
+      }
+    }
+  }
+}
+function copyStaticPF1ToScreen() {
+  for (let p = 0; p < 3; p++) {
+    const src = staticPF1[p];
+    const dstBase = BITPLANES + p * PLANE_SIZE;
+    for (let i = 0; i < 40 * 256; i++) wr8(dstBase + i, src[i]);
+  }
+}
+function copyLogonToScreen() {
+  for (let p = 0; p < 3; p++) {
+    const src = LOGON_BASE + p * 113 * 36;
+    const dst = BITPLANES2 + p * PLANE_SIZE + 55 * 40 + 2;
+    for (let y = 0; y < 113; y++) {
+      for (let k = 0; k < 36; k++) wr8(dst + y * 40 + k, rd8(src + y * 36 + k));
+    }
+  }
+}
+function bltBufferToScreen() {
+  // BUFFER+4 -> BITPLANES+180*40, 40 bytes wide, 25 rows, 3 planes
+  BLT.con0 = 0x09f0; BLT.con1 = 0;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.amod = 8; BLT.dmod = 0; BLT.bmod = 0; BLT.cmod = 0;
+  BLT.size = (25 << 6) | 20;
+  for (let p = 0; p < 3; p++) {
+    BLT.apt = BUFFER + 4 + p * BUFFER_SIZE;
+    BLT.dpt = BITPLANES + 180 * 40 + p * PLANE_SIZE;
+    blit();
+  }
+}
+function putCharToBuffer() {
+  const ch = MESSAGE.charCodeAt(NEXT_CHAR);
+  let a4 = FONT_BASE;
+  const idx = ASCII.indexOf(String.fromCharCode(ch));
+  if (idx >= 0) {
+    const group = Math.floor(idx / 10), rem = idx % 10;
+    a4 = FONT_BASE + group * 1000 + rem * 4;
+  }
+  NEXT_CHAR++;
+  if (ch === 0xff) { NEXT_CHAR = 0; return; }
+  let blank = false;
+  if (ch === 9) { KOPF = 1; blank = true; }
+  else if (ch === 1) { BLT_CON0 = 0xe9f0; ACT_POS = 16; blank = true; }
+  else if (ch === 0) { BLT_CON0 = 0x89f0; ACT_POS = 4; blank = true; }
+  else if (ch === 2) { BLT_CON0 = 0xc9f0; ACT_POS = 8; blank = true; }
+  if (blank) a4 = FONT_BASE + 4 * 1000 + 9 * 4;
+  // NO_START copy glyph 4 bytes x25 rows into BUFFER+44 (stride 48)
+  BLT.con0 = 0x09f0; BLT.con1 = 0;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.amod = 36; BLT.dmod = 44; BLT.bmod = 0; BLT.cmod = 0;
+  BLT.size = (25 << 6) | 2;
+  for (let p = 0; p < 3; p++) {
+    BLT.apt = a4 + p * 5000;
+    BLT.dpt = BUFFER + 44 + p * BUFFER_SIZE;
+    blit();
+  }
+}
+function fontScroll() {
+  bltBufferToScreen();
+  CHAR_POS++;
+  if (CHAR_POS === ACT_POS) { CHAR_POS = 0; putCharToBuffer(); }
+  // scroll buffer: BUFFER+4 -> BUFFER+2, 46 bytes wide, 25 rows, 3 planes
+  BLT.con0 = BLT_CON0; BLT.con1 = 0;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.amod = 2; BLT.dmod = 2; BLT.bmod = 0; BLT.cmod = 0;
+  BLT.size = (25 << 6) | 23;
+  for (let p = 0; p < 3; p++) {
+    BLT.apt = BUFFER + 4 + p * BUFFER_SIZE;
+    BLT.dpt = BUFFER + 2 + p * BUFFER_SIZE;
+    blit();
+  }
+}
+
+// --- bobs --------------------------------------------------------------------
+const bobs = [
+  { x: 40, y: 90, vx: 2.1, vy: 1.4, f: 0 },
+  { x: 240, y: 110, vx: -1.7, vy: 1.9, f: 1 },
+  { x: 120, y: 150, vx: 1.5, vy: -1.6, f: 2 },
+  { x: 270, y: 60, vx: -2.3, vy: 1.2, f: 3 },
+  { x: 60, y: 200, vx: 1.9, vy: -1.1, f: 4 },
+  { x: 190, y: 210, vx: -1.3, vy: -1.7, f: 5 }
+];
+function drawBob(frame, x, y) {
+  const maskPtr = MASK + 30 + 900 * frame;
+  const imgPtr = Q_BASE + 30 + 900 * frame;
+  const scrPtr = BITPLANES + y * 40 + ((x >> 4) * 2);
+  const shift = (x & 15) << 12;
+  const con0 = (shift | 0x0fca) & 0xffff;
+  BLT.con0 = con0;
+  BLT.con1 = shift & 0xffff;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.amod = 30; BLT.bmod = 30; BLT.cmod = 34; BLT.dmod = 34;
+  BLT.size = (25 << 6) | 3;
+  for (let p = 0; p < 3; p++) {
+    BLT.apt = maskPtr;
+    BLT.bpt = imgPtr + p * 5400;
+    BLT.cpt = scrPtr + p * PLANE_SIZE;
+    BLT.dpt = scrPtr + p * PLANE_SIZE;
+    blit();
+  }
+}
+function animBobs() {
+  frameCount++;
+  for (const b of bobs) {
+    b.x += b.vx; b.y += b.vy;
+    if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx); }
+    if (b.x > W - 48) { b.x = W - 48; b.vx = -Math.abs(b.vx); }
+    if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+    if (b.y > H - 25) { b.y = H - 25; b.vy = -Math.abs(b.vy); }
+    const fr = (Math.floor(frameCount / 5) + b.f) % 6;
+    drawBob(fr, Math.round(b.x), Math.round(b.y));
+  }
+}
+
+// --- KOPF / HOPPER vertical effects -----------------------------------------
+function hopper() {
+  let a1 = HOP_ZEIGER;
+  if (a1 === HOP_BASE + 320) {
+    HOP_ZEIGER = HOP_BASE;
+    hopper();
+    return;
+  }
+  let d1 = (rd8(a1) - 150) & 0xff;
+  d1 = ((d1 * 40) & 0xffff) + BITPLANES;
+  HOP_ZEIGER = (HOP_ZEIGER + 16) >>> 0;
+  buildViewCopper(d1);
+}
+function getKopf() {
+  if (!KOPF) {
+    UP1 = 40 * 256; UP2 = 0; BPL1 = -80; BPL2 = 0;
+    hopper();
+    return;
+  }
+  if (!KOPF_HOCH) {
+    let a1 = KOPF_ZEIG;
+    KOPF_ZEIG = (KOPF_ZEIG + 4) >>> 0;
+    if (KOPF_ZEIG === KOPF_NUMS + 252) {
+      KOPF_HOCH = 1;
+      getKopf();
+      return;
+    }
+    let d1 = (rd8(a1) * 40) & 0xffff;
+    let d7 = d1;
+    d1 = (d1 + UP2 + BITPLANES) >>> 0;
+    d7 = (d7 + UP2 + BITPLANES2) >>> 0;
+    frameMod1 = BPL2 & 0xffff; frameMod2 = BPL2 & 0xffff;
+    let out = buildViewCopper(d1);
+    buildView2(d7, out);
+    return;
+  }
+  let a1 = KOPF_ZEIG;
+  KOPF_ZEIG = (KOPF_ZEIG - 4) >>> 0;
+  if (KOPF_ZEIG === KOPF_NUMS) {
+    KOPF_HOCH = 0;
+    KOPF_AGAIN++;
+    if (KOPF_AGAIN === 2) { KOPF = 0; KOPF_AGAIN = 0; }
+    BPL2 = -80; BPL1 = 0; UP2 = 40 * 256; UP1 = 0;
+    getKopf();
+    return;
+  }
+  let d1 = (rd8(a1) * 40) & 0xffff;
+  let d7 = d1;
+  d1 = (d1 + UP1 + BITPLANES) >>> 0;
+  d7 = (d7 + UP1 + BITPLANES2) >>> 0;
+  frameMod1 = BPL1 & 0xffff; frameMod2 = BPL1 & 0xffff;
+  let out = buildViewCopper(d1);
+  buildView2(d7, out);
+}
+
+function init() {
+  generateAssets();
+  // CLS
+  for (let i = 0; i < 3 * 40960 + 3; i++) wr8(BITPLANES + i, 0);
+  for (let i = 0; i < 3601; i++) wr8(BUFFER + i, 0);
+  for (let i = 0; i < 3601; i++) wr8(BUFFER1 + i, 0);
+  colorTable();
+  buildCopper();
+  // hardware colors 0..7 from COLOR_MAP
+  for (let i = 0; i < 8; i++) REG.colors[i] = COLOR_MAP[i] & 0xfff;
+  // INIT_VIEW
+  REG.bplcon0 = 0x6600;
+  REG.bplcon1 = 0;
+  REG.bplcon2 = 4;
+  REG.bpl1mod = 0;
+  REG.bpl2mod = 0;
+  buildStaticPF1();
+  copyStaticPF1ToScreen();
+  copyLogonToScreen();
+  // initial text buffer
+  CHAR_POS = 0; ACT_POS = 32; NEXT_CHAR = 0; BLT_CON0 = 0x09f0;
+  NEWPOS_ONE = 0; NEWPOS_TWO = 384 * 2;
+  KOPF = 0; KOPF_HOCH = 0; KOPF_AGAIN = 0; KOPF_ZEIG = KOPF_NUMS;
+  UP1 = 40 * 256; UP2 = 0; BPL1 = -80; BPL2 = 0;
+  HOP_ZEIGER = HOP_BASE;
+  blendCount = 0; blendDir = 1; blendTimer = 0;
+  frameCount = 0; frameMod1 = 0; frameMod2 = 0;
+  BLEND_COLORS = [0,0,0,0,0,0,0,0];
+  buildViewCopper(BITPLANES);
+  buildView2(BITPLANES2, COPPER + 28);
+}
+
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+const img = ctx.createImageData(W, H);
+init();
+const BASE_REGS = snapshotRegs();
+const synth = new SynthEngine('quelle');
+const hint = document.getElementById('hint');
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now; acc += dt;
+  let steps = 0;
+  while (acc >= 20 && steps < 4) {
+    acc -= 20; steps++;
+    copyStaticPF1ToScreen();
+    animBobs();
+    fontScroll();
+    colorScroll();
+    getKopf();
+    updateBlend();
+  }
+  restoreRegs(BASE_REGS);
+  for (let i = 0; i < 8; i++) REG.colors[8 + i] = BLEND_COLORS[i] & 0xfff;
+  REG.bpl1mod = frameMod1;
+  REG.bpl2mod = frameMod2;
+  const lines = runCopper(COPPER, START_LINE, W, H, FETCH_BYTES);
+  renderCopperFrame(lines, W, H, img);
+  ctx.putImageData(img, 0, 0);
+  requestAnimationFrame(frame);
+}
+function startAudio() { synth.ensure(); if (hint) hint.style.display = 'none'; }
+window.addEventListener('pointerdown', startAudio);
+window.addEventListener('keydown', startAudio);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

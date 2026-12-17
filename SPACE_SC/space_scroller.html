@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPACE SCROLLER - Amiga Klassiker (Browser-Port)</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg0: #06070c; --bg1: #10131f; --panel: rgba(18,22,36,0.86);
+    --panel-border: #28304a; --gold: #ffd23f; --cyan: #5fe3ff;
+    --text: #d9dfec; --muted: #8f9ab5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    font-family: "Trebuchet MS", "Segoe UI", Tahoma, sans-serif; color: var(--text);
+    background: radial-gradient(ellipse 80% 55% at 50% -5%, #1d2440 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 85% 100%, #2a1420 0%, transparent 70%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+    background-attachment: fixed; user-select: none; -webkit-user-select: none;
+  }
+  header { width: 100%; padding: 18px 16px 8px; text-align: center; }
+  .eyebrow {
+    display: inline-block; font-family: "Courier New", Courier, monospace;
+    font-size: 11px; letter-spacing: 3px; color: var(--cyan);
+    border: 1px solid rgba(95,227,255,0.35); background: rgba(95,227,255,0.07);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0; font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+    font-size: clamp(32px, 6vw, 60px); font-weight: 900; letter-spacing: 5px;
+    line-height: 1; color: var(--gold);
+    text-shadow: 0 2px 0 #d86a00, 0 4px 0 #a33d00, 0 6px 0 #4a1800, 0 10px 24px rgba(0,0,0,0.85);
+  }
+  header .sub { margin-top: 9px; font-size: 12px; letter-spacing: 1.5px; color: var(--muted); }
+  #cabinet {
+    width: min(96vw, 1000px); margin: 6px auto 0; padding: 14px; border-radius: 20px;
+    background: linear-gradient(160deg, #242b42 0%, #121625 45%, #0a0d17 100%);
+    border: 1px solid #384263;
+    box-shadow: 0 0 0 1px #05060a, 0 18px 50px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  #stage {
+    position: relative; line-height: 0; border-radius: 10px; padding: 4px;
+    background: #020308; box-shadow: inset 0 0 0 2px #000, inset 0 0 28px rgba(0,0,0,0.9);
+  }
+  canvas {
+    display: block; width: 100%; height: auto; background: #000; border-radius: 4px;
+    image-rendering: pixelated; image-rendering: crisp-edges;
+  }
+  #hint {
+    position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 1px; color: #fff; padding: 6px 14px;
+    border-radius: 999px; background: rgba(0,0,0,0.62); border: 1px solid rgba(255,255,255,0.2);
+    white-space: nowrap; pointer-events: none;
+  }
+  #info {
+    width: min(96vw, 1000px); margin: 14px auto 0; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold);
+  }
+  .card.cyan h2 { color: var(--cyan); }
+  .card p, .card li { font-size: 12.5px; line-height: 1.55; color: #b9c2d8; margin: 0 0 6px; }
+  .card ul { margin: 0; padding-left: 16px; }
+  footer { padding: 16px 16px 22px; font-size: 11px; color: #5f6b88; text-align: center; letter-spacing: 0.4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">AMIGA · 1990 · MEHMET KARTALBAS</div>
+  <h1>SPACE SCROLLER</h1>
+  <div class="sub">Copper-Farbtabellen-Scroller · Originalgetreuer HTML5/JavaScript-Port</div>
+</header>
+<div id="cabinet">
+  <div id="stage">
+    <canvas id="screen" width="320" height="256"></canvas>
+    <div id="hint">Klicken oder Taste dr&uuml;cken, um Sound zu aktivieren</div>
+  </div>
+</div>
+<div id="info">
+  <section class="card "><h2>Über das Demo</h2><p>Space Scroller: Ein 32&times;32-Pixel-Font wird zeilenweise durch eine per Copper animierte Farbtabelle geschickt. Die 31 Farbregister jeder Rasterzeile entstehen direkt aus einer Glyphenzeile.</p></section>
+  <section class="card cyan"><h2>Effekt</h2><p>Die Farbtabelle wandert Zeile f&uuml;r Zeile nach oben, w&auml;hrend der n&auml;chste Buchstabe des Alphabets Zeichen f&uuml;r Zeichen in den 80 Copper-B&auml;ndern nach oben scrollt. Die im Original fehlende Screen-Maske wurde als 10&times;32-Pixel-Kachelmaske selbst erzeugt; der Soundtrack ist ebenfalls selbst erzeugt.</p></section>
+  <section class="card "><h2>Original</h2><p>SPACE_SC &middot; Amiga 500 &middot; 1990. Portierung als einzelne HTML-Datei, Font und Palette eingebettet.</p></section>
+</div>
+<footer>SPACE_SC &copy; 1990 · Portierung als einzelne HTML-Datei · Fehlende Maske/Musik selbst erzeugt</footer>
+<script>
+// ---------------------------------------------------------------------------
+// Minimal Amiga demo runtime: chip memory, copper interpreter, blitter, audio
+// ---------------------------------------------------------------------------
+'use strict';
+const PAL_CLOCK = 3546895;
+const MEM_SIZE = 0x80000;
+const MEM = new Uint8Array(MEM_SIZE);
+function addr(a) { return (a >>> 0) & (MEM_SIZE - 1); }
+function rd8(a) { return MEM[addr(a)]; }
+function wr8(a, v) { MEM[addr(a)] = v & 255; }
+function rd16(a) { a = addr(a); return (MEM[a] << 8) | MEM[(a + 1) & (MEM_SIZE - 1)]; }
+function wr16(a, v) { a = addr(a); MEM[a] = (v >>> 8) & 255; MEM[(a + 1) & (MEM_SIZE - 1)] = v & 255; }
+function rd32(a) { return ((rd16(a) << 16) | rd16(a + 2)) >>> 0; }
+function wr32(a, v) { wr16(a, (v >>> 16) & 0xffff); wr16(a + 2, v & 0xffff); }
+function loadAsset(name, address) {
+  const b = ASSET[name];
+  for (let i = 0; i < b.length; i++) MEM[addr(address + i)] = b[i];
+}
+function b64ToBytes(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// --- custom chip register state --------------------------------------------
+const REG = {
+  colors: new Uint16Array(32),
+  bplHi: new Uint16Array(6),
+  bplLo: new Uint16Array(6),
+  bplPtr: new Uint32Array(6),
+  bpl1mod: 0, bpl2mod: 0,
+  bplcon0: 0, bplcon1: 0, bplcon2: 0,
+  dmacon: 0,
+  spr: Array.from({ length: 8 }, () => ({ pos: 0, ctl: 0, data: 0, datb: 0 }))
+};
+function regMove(reg, val) {
+  reg &= 0x1fe;
+  val &= 0xffff;
+  if (reg >= 0x180 && reg <= 0x1be) { REG.colors[(reg - 0x180) >> 1] = val; return; }
+  if (reg >= 0x0e0 && reg <= 0x0fa) {
+    const p = (reg - 0x0e0) >> 2;
+    if (((reg - 0x0e0) & 2) === 0) REG.bplHi[p] = val; else REG.bplLo[p] = val;
+    REG.bplPtr[p] = (((REG.bplHi[p] << 16) | REG.bplLo[p]) & ~1) >>> 0;
+    return;
+  }
+  if (reg === 0x100) { REG.bplcon0 = val; return; }
+  if (reg === 0x102) { REG.bplcon1 = val; return; }
+  if (reg === 0x104) { REG.bplcon2 = val; return; }
+  if (reg === 0x108) { REG.bpl1mod = val; return; }
+  if (reg === 0x10a) { REG.bpl2mod = val; return; }
+  if (reg === 0x096) { REG.dmacon = val; return; }
+  if (reg >= 0x140 && reg <= 0x17e) {
+    const off = (reg - 0x140) >> 3;
+    const s = REG.spr[off];
+    switch ((reg - 0x140) & 6) {
+      case 0: s.pos = val; break;
+      case 2: s.ctl = val; break;
+      case 4: s.data = val; break;
+      case 6: s.datb = val; break;
+    }
+  }
+}
+function snapshotRegs() {
+  return {
+    colors: REG.colors.slice(),
+    bplHi: REG.bplHi.slice(), bplLo: REG.bplLo.slice(), bplPtr: REG.bplPtr.slice(),
+    bpl1mod: REG.bpl1mod, bpl2mod: REG.bpl2mod,
+    bplcon0: REG.bplcon0, bplcon1: REG.bplcon1, bplcon2: REG.bplcon2,
+    dmacon: REG.dmacon,
+    spr: REG.spr.map(s => ({ pos: s.pos, ctl: s.ctl, data: s.data, datb: s.datb }))
+  };
+}
+function restoreRegs(s) {
+  REG.colors.set(s.colors);
+  REG.bplHi.set(s.bplHi); REG.bplLo.set(s.bplLo); REG.bplPtr.set(s.bplPtr);
+  REG.bpl1mod = s.bpl1mod; REG.bpl2mod = s.bpl2mod;
+  REG.bplcon0 = s.bplcon0; REG.bplcon1 = s.bplcon1; REG.bplcon2 = s.bplcon2;
+  REG.dmacon = s.dmacon;
+  for (let i = 0; i < 8; i++) Object.assign(REG.spr[i], s.spr[i]);
+}
+
+// --- copper interpreter -----------------------------------------------------
+// Returns an array of per-canvas-line states.
+function runCopper(copperAddr, startLine, width, height, fetchBytes) {
+  const lines = new Array(height);
+  let pc = copperAddr >>> 0;
+  let stopped = false;
+  for (let L = 0; L < 312; L++) {
+    const preColors = REG.colors.slice();
+    const events = [];
+    let curH = 0;
+    if (!stopped) {
+      let guard = 0;
+      while (guard++ < 100000) {
+        const w1 = rd16(pc), w2 = rd16(pc + 2);
+        if (w1 === 0xffff && w2 === 0xfffe) { stopped = true; break; }
+        if ((w1 & 1) === 0) { // MOVE
+          const reg = w1 & 0x1fe;
+          regMove(reg, w2);
+          if (reg >= 0x180 && reg <= 0x1be) {
+            events.push({ h: curH, reg, val: w2 & 0xffff });
+          }
+          pc += 4;
+          continue;
+        }
+        // WAIT
+        const waitV = (w1 >>> 8) & 0xff;
+        if ((L & 0xff) === waitV) { curH = w1 & 0xff; pc += 4; continue; }
+        break;
+      }
+    }
+    if (L >= startLine && L < startLine + height) {
+      const st = {
+        colors: REG.colors.slice(),
+        preColors,
+        events,
+        ptr: REG.bplPtr.slice(),
+        mod1: REG.bpl1mod, mod2: REG.bpl2mod,
+        bplcon0: REG.bplcon0, bplcon1: REG.bplcon1,
+        raster: L,
+        spr: REG.spr.map(s => ({ pos: s.pos, ctl: s.ctl, data: s.data, datb: s.datb }))
+      };
+      lines[L - startLine] = st;
+    }
+    // advance bitplane pointers only while display DMA is active
+    if (L >= startLine && L < startLine + height) {
+      for (let p = 0; p < 6; p++) {
+        let mod = (p & 1) ? REG.bpl2mod : REG.bpl1mod;
+        if (mod & 0x8000) mod -= 0x10000;
+        REG.bplPtr[p] = (REG.bplPtr[p] + fetchBytes + mod) >>> 0;
+      }
+    }
+  }
+  return lines;
+}
+
+const PAL_CACHE = new Uint8Array(4096 * 3);
+for (let c = 0; c < 4096; c++) {
+  PAL_CACHE[c * 3] = ((c >> 8) & 15) * 17;
+  PAL_CACHE[c * 3 + 1] = ((c >> 4) & 15) * 17;
+  PAL_CACHE[c * 3 + 2] = (c & 15) * 17;
+}
+
+function renderCopperFrame(lines, width, height, imgData, sprites) {
+  const data = imgData.data;
+  const rowBytes = width >> 3;
+  for (let y = 0; y < height; y++) {
+    const st = lines[y];
+    const depth = Math.min(6, (st.bplcon0 >> 12) & 7);
+    const dual = (st.bplcon0 & 0x0400) !== 0;
+    const scroll = st.bplcon1 & 0x0f;
+    const out = y * width * 4;
+    const evs = st.events ? st.events.map(e => ({ x: ((e.h & 0xff) * 2) - 129, reg: e.reg, val: e.val })) : [];
+    const colNow = (st.preColors ? st.preColors.slice() : st.colors.slice());
+    let evIdx = 0;
+    const d = dual ? Math.max(1, Math.min(3, depth >> 1)) : depth;
+    for (let x = 0; x < width; x++) {
+      while (evIdx < evs.length && evs[evIdx].x <= x) {
+        const e = evs[evIdx++];
+        const ci = (e.reg - 0x180) >> 1;
+        if (ci >= 0 && ci < 32) colNow[ci] = e.val;
+      }
+      let sx = x - scroll;
+      if (sx < 0) sx = 0;
+      const byteOff = sx >> 3;
+      const bit = 0x80 >> (sx & 7);
+      let col;
+      if (dual) {
+        let p1 = 0, p2 = 0;
+        for (let p = 0; p < d; p++) {
+          if (rd8(st.ptr[p * 2] + byteOff) & bit) p1 |= 1 << p;
+          if (rd8(st.ptr[p * 2 + 1] + byteOff) & bit) p2 |= 1 << p;
+        }
+        if (p1 !== 0) col = colNow[p1] & 0xfff;
+        else if (p2 !== 0) col = colNow[8 + p2] & 0xfff;
+        else col = colNow[0] & 0xfff;
+      } else {
+        let idx = 0;
+        for (let p = 0; p < depth; p++) {
+          if (rd8(st.ptr[p] + byteOff) & bit) idx |= 1 << p;
+        }
+        col = colNow[idx] & 0xfff;
+      }
+      const o = out + x * 4;
+      data[o] = PAL_CACHE[col * 3];
+      data[o + 1] = PAL_CACHE[col * 3 + 1];
+      data[o + 2] = PAL_CACHE[col * 3 + 2];
+      data[o + 3] = 255;
+    }
+    // hardware sprites (direct copper writes to SPRxPOS/DATA/DATB)
+    for (let s = 0; s < 8; s++) {
+      const sp = st.spr[s];
+      if (!sp || (!sp.data && !sp.datb)) continue;
+      if (((sp.pos >> 8) & 0xff) !== (st.raster & 0xff)) continue;
+      const h = sp.pos & 0xff;
+      for (let i = 0; i < 16; i++) {
+        const bit = 1 << (15 - i);
+        const da = (sp.data & bit) ? 1 : 0;
+        const db = (sp.datb & bit) ? 1 : 0;
+        if (!da && !db) continue;
+        const x = h + i;
+        if (x < 0 || x >= width) continue;
+        const ci = da && db ? 19 : (da ? 17 : 18);
+        const col = st.colors[ci] & 0xfff;
+        const o = out + x * 4;
+        data[o] = PAL_CACHE[col * 3];
+        data[o + 1] = PAL_CACHE[col * 3 + 1];
+        data[o + 2] = PAL_CACHE[col * 3 + 2];
+      }
+    }
+  }
+}
+
+// --- generic area-mode blitter ---------------------------------------------
+const BLT = {
+  con0: 0x09f0, con1: 0, afwm: 0xffff, alwm: 0xffff,
+  apt: 0, bpt: 0, cpt: 0, dpt: 0,
+  amod: 0, bmod: 0, cmod: 0, dmod: 0,
+  size: 0
+};
+function blit() {
+  const con0 = BLT.con0, con1 = BLT.con1;
+  const ash = (con0 >>> 12) & 15, bsh = (con1 >>> 12) & 15;
+  const useA = (con0 >> 11) & 1, useB = (con0 >> 10) & 1;
+  const useC = (con0 >> 9) & 1, useD = (con0 >> 8) & 1;
+  const minterm = con0 & 0xff;
+  const words = BLT.size & 0x3f, rows = (BLT.size >>> 6) & 0x3ff;
+  if (!words || !rows || !useD) return;
+  let aPtr = BLT.apt & ~1, bPtr = BLT.bpt & ~1, cPtr = BLT.cpt & ~1, dPtr = BLT.dpt & ~1;
+  let carryA = 0, carryB = 0;
+  const maskA = ash ? ((1 << ash) - 1) : 0;
+  const maskB = bsh ? ((1 << bsh) - 1) : 0;
+  for (let r = 0; r < rows; r++) {
+    for (let w = 0; w < words; w++) {
+      let aw = 0, bw = 0, cw = 0;
+      if (useA) {
+        aw = rd16(aPtr);
+        if (w === 0) aw &= BLT.afwm;
+        if (w === words - 1) aw &= BLT.alwm;
+      }
+      if (useB) bw = rd16(bPtr);
+      if (useC) cw = rd16(cPtr);
+      let as = 0, bs = 0;
+      if (useA) as = ash ? (((carryA << (16 - ash)) | (aw >>> ash)) & 0xffff) : aw;
+      if (useB) bs = bsh ? (((carryB << (16 - bsh)) | (bw >>> bsh)) & 0xffff) : bw;
+      let out = 0;
+      for (let bit = 0; bit < 16; bit++) {
+        const idx = (((as >> bit) & 1) << 2) | (((bs >> bit) & 1) << 1) | ((cw >> bit) & 1);
+        if ((minterm >> idx) & 1) out |= 1 << bit;
+      }
+      wr16(dPtr, out);
+      if (useA) carryA = ash ? (aw & maskA) : 0;
+      if (useB) carryB = bsh ? (bw & maskB) : 0;
+      aPtr += 2; bPtr += 2; cPtr += 2; dPtr += 2;
+    }
+    aPtr += BLT.amod; bPtr += BLT.bmod; cPtr += BLT.cmod; dPtr += BLT.dmod;
+  }
+}
+function bltCopy(dst, src, widthBytes, height, srcMod, dstMod) {
+  BLT.con0 = 0x09f0; BLT.con1 = 0;
+  BLT.afwm = 0xffff; BLT.alwm = 0xffff;
+  BLT.apt = src; BLT.bpt = 0; BLT.cpt = 0; BLT.dpt = dst;
+  BLT.amod = srcMod; BLT.bmod = 0; BLT.cmod = 0; BLT.dmod = dstMod;
+  BLT.size = (height << 6) | ((widthBytes >> 1) & 0x3f);
+  blit();
+}
+
+// --- ProTracker-style 4-channel player --------------------------------------
+class Tracker {
+  constructor(mod) {
+    this.mod = mod; // {sound: Uint8Array, samples:[{start,len,vol,loopStart,loopLen}], orders:[], patternBase, orderCount}
+    this.ch = Array.from({ length: 4 }, () => ({
+      sample: null, pos: 0, period: 0, vol: 0, active: false
+    }));
+    this.orderPos = 0;
+    this.row = 0;
+    this.tick = 0;
+    this.speed = 6;
+    this.frameAcc = 0;
+  }
+  reset() {
+    for (const c of this.ch) { c.sample = null; c.pos = 0; c.period = 0; c.vol = 0; c.active = false; }
+    this.orderPos = 0; this.row = 0; this.tick = 0; this.frameAcc = 0;
+  }
+  processRow() {
+    const m = this.mod;
+    const sound = m.sound;
+    const ord = m.orders[this.orderPos] || 0;
+    const po = m.patternBase + ord * 1024 + this.row * 16;
+    for (let i = 0; i < 4; i++) {
+      const e = po + i * 4;
+      const period = (sound[e] << 8) | sound[e + 1];
+      const b2 = sound[e + 2], b3 = sound[e + 3];
+      const samp = (b2 >> 4) & 15;
+      if (samp) {
+        const sm = m.samples[samp - 1];
+        const c = this.ch[i];
+        if (sm) {
+          c.sample = sm;
+          c.vol = sm.vol;
+        }
+      }
+      if (period) {
+        const c = this.ch[i];
+        c.period = period;
+        if (c.sample) { c.pos = 0; c.active = true; }
+      }
+    }
+  }
+  tick50() {
+    if (this.tick === 0) this.processRow();
+    this.tick++;
+    if (this.tick >= this.speed) {
+      this.tick = 0;
+      this.row++;
+      if (this.row >= 64) {
+        this.row = 0;
+        this.orderPos++;
+        if (this.orderPos >= this.mod.orderCount) this.orderPos = 0;
+      }
+    }
+  }
+  mix(L, R, sampleRate) {
+    const m = this.mod, sound = m.sound;
+    const spf = sampleRate / 50;
+    const n = L.length;
+    for (let i = 0; i < n; i++) {
+      if (this.frameAcc <= 0) { this.tick50(); this.frameAcc += spf; }
+      this.frameAcc -= 1;
+      let l = 0, r = 0;
+      for (let c = 0; c < 4; c++) {
+        const ch = this.ch[c];
+        if (!ch.active || !ch.sample || !ch.period) continue;
+        const sm = ch.sample;
+        let idx = ch.pos | 0;
+        if (idx >= sm.len) {
+          if (sm.loop && sm.len > 0) {
+            ch.pos = ch.pos % sm.len;
+            idx = ch.pos | 0;
+          } else { ch.active = false; continue; }
+        }
+        const raw = sound[sm.start + idx];
+        const s = raw >= 128 ? raw - 256 : raw;
+        const inc = (PAL_CLOCK / ch.period) / sampleRate;
+        ch.pos += inc;
+        if (sm.loop && ch.pos >= sm.len) ch.pos = ch.pos % sm.len;
+        const v = (s / 128) * (ch.vol / 64) * 0.24;
+        if (c === 0 || c === 3) { l += v * 0.85; r += v * 0.35; }
+        else { l += v * 0.35; r += v * 0.85; }
+      }
+      L[i] = l < -1 ? -1 : (l > 1 ? 1 : l);
+      R[i] = r < -1 ? -1 : (r > 1 ? 1 : r);
+    }
+  }
+}
+
+class AudioEngine {
+  constructor(tracker) {
+    this.tracker = tracker;
+    this.ctx = null; this.node = null; this.ready = false;
+  }
+  ensure() {
+    if (this.ready) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      const create = this.ctx.createScriptProcessor ? this.ctx.createScriptProcessor.bind(this.ctx) : this.ctx.createJavaScriptNode.bind(this.ctx);
+      this.node = create(2048, 0, 2);
+      this.node.onaudioprocess = (e) => this.tracker.mix(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), this.ctx.sampleRate);
+      this.node.connect(this.ctx.destination);
+      this.ready = true;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (err) { this.ready = false; this.ctx = null; }
+  }
+}
+
+// Self-generated chiptune soundtrack for demos whose original music data is missing.
+class SynthEngine {
+  constructor(style) {
+    this.style = style || 'space';
+    this.ctx = null; this.node = null; this.ready = false;
+    this.t = 0;
+    this.bpm = this.style === 'quelle' ? 138 : 104;
+    this.spaceBass = [36, 36, 43, 43, 41, 41, 38, 38, 36, 36, 43, 43, 48, 48, 41, 41];
+    this.spaceLead = [72, 75, 79, 75, 72, 79, 82, 79, 77, 80, 84, 80, 77, 84, 87, 84];
+    this.spaceArp  = [60, 67, 72, 67, 62, 69, 74, 69, 65, 72, 77, 72, 64, 71, 76, 71];
+    this.quelleBass = [36, 36, 43, 36, 41, 41, 48, 43, 38, 38, 45, 38, 43, 43, 50, 45];
+    this.quelleLead = [76, 79, 84, 79, 76, 72, 79, 84, 74, 77, 82, 77, 74, 71, 77, 82,
+                       76, 79, 84, 88, 84, 79, 76, 79, 81, 84, 88, 84, 81, 77, 74, 72];
+    this.quelleArp = [64, 67, 72, 76, 64, 67, 72, 76, 62, 65, 70, 74, 62, 65, 70, 74,
+                      64, 67, 72, 76, 64, 67, 72, 76, 65, 69, 74, 77, 65, 69, 74, 77];
+  }
+  ensure() {
+    if (this.ready) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      const create = this.ctx.createScriptProcessor ? this.ctx.createScriptProcessor.bind(this.ctx) : this.ctx.createJavaScriptNode.bind(this.ctx);
+      this.node = create(2048, 0, 2);
+      this.node.onaudioprocess = (e) => this.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1), this.ctx.sampleRate);
+      this.node.connect(this.ctx.destination);
+      this.ready = true;
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (err) { this.ready = false; this.ctx = null; }
+  }
+  process(L, R, sr) {
+    const stepDur = 60 / this.bpm / 4;
+    const n = L.length;
+    const isQ = this.style === 'quelle';
+    for (let i = 0; i < n; i++) {
+      const t = this.t;
+      this.t += 1 / sr;
+      const stepF = t / stepDur;
+      const step = Math.floor(stepF) % 16;
+      const local = (stepF - Math.floor(stepF)) * stepDur;
+      const env = Math.min(1, local * 400) * Math.exp(-local * (isQ ? 9 : 5));
+      const bassNote = isQ ? this.quelleBass[step] : this.spaceBass[step];
+      const leadNote = isQ ? this.quelleLead[Math.floor(t / stepDur) % this.quelleLead.length] : this.spaceLead[Math.floor(t / (stepDur * 2)) % this.spaceLead.length];
+      const arpNote = isQ ? this.quelleArp[Math.floor(t / stepDur) % this.quelleArp.length] : this.spaceArp[Math.floor(t / (stepDur * 2)) % this.spaceArp.length];
+      const fBass = 440 * Math.pow(2, (bassNote - 69) / 12);
+      const fLead = 440 * Math.pow(2, (leadNote - 69) / 12);
+      const fArp = 440 * Math.pow(2, (arpNote - 69) / 12);
+      const pb = (t * fBass) % 1;
+      const pl = (t * fLead) % 1;
+      const pa = (t * fArp) % 1;
+      const bass = (pb < 0.5 ? 1 : -1) * 0.14 + (4 * Math.abs(pb - 0.5) - 1) * 0.10;
+      const lead = ((pl < 0.5 ? 1 : -1) * 0.07 + (4 * Math.abs(pl - 0.5) - 1) * 0.05) * env;
+      const arp = (pa < 0.25 ? 1 : pa < 0.5 ? 0.2 : -1) * 0.035 * env;
+      let drums = 0;
+      if (isQ) {
+        const beat = (t / (stepDur * 4)) % 1;
+        const kick = beat < 0.08 ? Math.sin((beat / 0.08) * Math.PI) * 0.22 : 0;
+        const hatT = (t / (stepDur * 2)) % 1;
+        const hat = hatT < 0.05 ? ((Math.sin(t * 9000) > 0 ? 1 : -1) * (1 - hatT / 0.05) * 0.06) : 0;
+        drums = kick + hat;
+      } else {
+        const beat = (t / (stepDur * 8)) % 1;
+        const kick = beat < 0.05 ? Math.sin((beat / 0.05) * Math.PI) * 0.15 : 0;
+        drums = kick;
+      }
+      let l = bass + lead + arp + drums;
+      let r = bass + (pa < 0.5 ? arp : arp * 0.5) + lead * 0.8 + drums;
+      l *= 0.9; r *= 0.9;
+      L[i] = l < -1 ? -1 : (l > 1 ? 1 : l);
+      R[i] = r < -1 ? -1 : (r > 1 ? 1 : r);
+    }
+  }
+}
+
+const ASSET_B64 = {
+ "FONT": "BhhYAAYYWAAGGFgABhhYAAYYWAAGGFgABhhYAAQACAAACAAAABgAYAGZmAABmZgAAZmYAAGZmAABmZgAAZmYAAGZmAAAAAgAAAgAAAAYAIAPmdgAD5nYAA+Z2AAPmdgAD5nYAA+Z2AAPmdgABAAIAAAIAAAAGAD4AGYmAABmJgAAZiYAAGYmAABmJgAAZiYAAGYmAAAABgAAAAAAAGAAAAww8AAMMPAADDDwAAww8AAMMPAADDDwAAww8AAEAAAAAAAAAAAwAMADMzMAAzMzAAMzMwADMzMAAzMzAAMzMwADMzMAAgADAAAAAAAAMwMAHzPzAB8z8wAfM/MAHzPzAB8z8wAfM/MAHzPzAAYAAwAAAAAAADMD8ADMDAAAzAwAAMwMAADMDAAAzAwAAMwMAADMDAAAAAwAAAwAAAAMAAAYYaGAGGGhgBhhoYAYYaGAGGGhgBhhoYAYYaGAAAABgAAAAAAAAaGABmYmAAZmJgAGZiYABmYmAAZmJgAGZiYABmYmAAYABgAABAAAAAYmAD5n54A+Z+eAPmfngD5n54A+Z+eAPmfngD5n54AGAAeAAAQAAAAH5+ABmBgAAZgYAAGYGAABmBgAAZgYAAGYGAABmBgAAAAAAAAIAAAAGBgAMMMDADDDAwAwwwMAMMMDADDDAwAwwwMAMMMDAAAAAwAAAgAAAAMDMAzMDAAMzAwADMwMAAzMDAAMzAwADMwMAAzMDAAEAAQAAAwAAAAMDDB8z8/AfM/PwHzPz8B8z8/AfM/PwHzPz8B8z8/ABAAHwAAOAAAAD8/AAzAwAAMwMAADMDAAAzAwAAMwMAADMDAAAzAwAAMAAAAAAAAAAAAwAGAABmBgAAZgYYAGYGAABmBgAAZgYAAGYGGABmABAAJgAAYAAAAGRmAYABhgGAAYYBmACGAYABhgGAAIYBgACGAZgAhgAQAAYAAIAAAAAFh4+AAfgPgAH4D5gA+A+AAfgPgAD4D4AA+A+YAPgAEAA4AADgAAAAefgAAAAAAAAAAABkAAAAAAAAAAAAAAAAAAAAZAAAAGAAAAAAAAAAAAIADAAAzAwAAMwMMAAMDAAAzAwAAAwMAAAMDDAADAAwAAwAAMAAAAAMzIIAAA8CAAAPAzAADwIAAA8CAAAPAgAADwMwAA8AMAAPAAAAAAAADw+OAADwDgAA8A8wADAOAADwDgAAMA4AADAPMAAwADAAMAAA8AAAADPwAAAAAAAAAAAAyAAAAAAAAAAAAAAAAAAAAMgAAABIAAAAAAAAAAAAAAgAABmIAAAZiGAACYgAABmIAAAJiAAACYhgAAmAYAAZgACQAAAAGZmAAAAfgAAAH4ZgAA+AAAAfgAAAD4AAAA+GYAAPgGAAH4AAEAAAAB4fiAAAYAgAAGAOYAAACAAAYAgAAAAIAAAADmAAAABgAAAAAOAAAAAD4AAYAAAAGAAAAZAAAAAYAAAAGAAAABgAAAGQAAAAGAAAAAAAAAAAAAAAAAAzAAAAMwDAAAMAAAAzAAAAAwAAAAMAwAADAEAAEwAAMAAAAAAzCAwAPwgMAD8MwAADCAwAPwgMAAMIDAADDMAAAwBMAB8AADgAAAAAPwgMAADIDAAAjMAAAMgMAACIDAAAyAwAAMzAAADATAAAwADAAAAAAACAMAAAADAAAAMgAAAAMAAAADAAAAAwAAADIAAAADAAAAAAAAAAAAAAAAQABmAEAAYBgAAAYAQABgAEAABgBAAAYYAAAGAEAAZgAGAAAAAABggYAB4IGAAeCYAAAAgYAB4IGAAACBgAAAmAAAAAGAAOAAB4AAAAAB4IHAAB6BwAAYmAAADoHAABiBwAAOgcAADpgAAA4BwAAeAAgAAAAAABgGAAAABgAAAGQAAAAGAAAABgAAAAYAAABkAAAABgAAAAAAAAAAAAAAAMAAzADAAMgwAAAAAMAAzADAAAAAwAAAMAAAAADAAMwADMAAAAAAyAMAAMIDAADAMAAAAAMAAMADAAAAAwAAADAAAAADAADCAA/AAAAAAcADwAA+A8AAODAAAAADwAA8A8AAAAPAAAAwAAAAA8AAPgAAAAAAAAA4BAAAAAQAAADMAAAABAAAAAQAAAAEAAAAzAAAAAQAAAAAAAAAAAAAAAGAABgBgACYYAAAAAGAABgBgAAAAYAAAGAAAAABgAAYAAmAAAAAAZgGAAAGBgAAgGQAAAAGAAAEBgAAAAYAAABkAAAABgAABgAPgAAAAAGAB8AAfgfAAHhkAAAAB8AAfAfAAAAHwAAAZAAAAAfAAH4AAEAAAAAAeAAAAAAAAAAAmAAAAAAAAAAAAAAAAAAAAJgAAAAAAAAAAAAAAAAAAAADAAAwAwAAMMAAAAADAAAwAwAAAAMAAADAAAAAAwAAMAADAAAAAAEwBAAADAQAAAjMAAAABAAADAQAAAAEAAAAzAAAAAQAAAwADwAAAAABCAfAAHwHwAD4zAAAAAfAAHwHwAAAB8AAAMwAAAAHwAB8AADAAAAAAPgAAAACAAAAADAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAgAAAAAAAAAABmAAYAZAAGCEAAAABkAAYAZgAAAGYAAAhAAAAAZgAGAABkAAAAAAYABgABgAQAAYmAAAAABAABgAYAAAAGAAAJgAAAAAYAAYAA4AAAAAABgHgAB4B4AB+JwAAAAHgAB4B4AAAAeAAACcAAAAB4AAeAABwAAAAAH4AAAABgAAAABgAAAAAAAABAAAAAAAAAAAYAAAAAAAAAYAAAAAAAAAAATMzEIEzMzADAAAAATAAEAEzMAABMzAAAwAAAAEzMxCAAzAAAAAAMAA/DwyAMw8MDAAAAAAwAAwAPwwAAD8MAAwAAAAAPw8MgAMAAAAAAAwBwPCcgcDw/A8AAAABwAAcAcDwAAHA8AAPAAAAAcDwnIAA8AAAAAB8AAAAAwAAAAIwAAAAAAAAAwAAAAAAAAAAMAAAAAAAAAMAAAAAAAAAAgBmZgGAYmZgBgAAAABgAAGAZmQAAGZkAAYAAAAAZmYBgAJgAAAAAGAAfh4ZgHIeGBgAAAAAcAAZgH4cAAB+HAAYAAAAAH4eGYACEAAAAAAYAYHxmYGB8fgfAAAAAYAAGYGB8AABgfAAHwAAAAGB8ZmAAfAAAAAAeCAAAAYgAAAEIAAAACAAAAYgAAAAIAAAACAAAAAgAAAGAAAAAAAAAAYAzMyDAMDMwAwAAAAAwAADAMzMAADMzAAMAAwAAMzMgwAAwAAAAABCIPw8EyDwPDAwAAAAIPAAEyD8PAAg/DwAMAAMACD8PBMAADAAAAAAMiED85MhA/PwPwAAACEAABMhA/AAIQPwAD8AAwAhA/OTAAPwAAAAAHIAAAAMgAAACAAAAAAAAAAMgAAAAAAAAAAAAAAAAAAADIAAAAAAAAAMEZmJhhGRiYQZAAAAEZAABhGZiAARmYgAGQABgBGZiYYAAYAAAAAABiH4aAYh8GhkIQAAACHwAAYh+GgAIfhoACEAAEAh+GgGAABgAAAAAGYwB+eGMAPn5D4AAAAwAAAGMAfkADAH5AA+AAfAMAfnhgAD4AAAAABmAAAQGYAAEBgAAAAAAAAAGYAAEAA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AAAAAAAAAAAAwAAAAMAAAADMDAAAzAwAAMwMAADMDAAAzAwAAMwMAAAAAYAAAAAAAGAAGABgAAAYYaGYGGGhgBhhoZgYYaGAGGGhgBhhoYAGAAAAAgAAAAZgAB4GYAAABmYmGAZmJgAGZiYYBmYmAAZmJgAGZiYABgABgAIAAAAGYAAABmAAYD5n5+A+Z+eAPmfn4D5n54A+Z+eAPmfngAAAAAABAAAAAZgAAAGYAAABmBgAAZgYAAGYGAABmBgAAZgYAAGYGAAAAAMAAIAAAADAADIAwAAwMMMDMDDDAwAwwwMwMMMDADDDAwAwwwMABAAAAACAAAAAyAA+AMgAMAzMDDwMzAwADMwMPAzMDAAMzAwADMwMAAQAA4AAgAAAAMgAAADIAEB8z8/AfM/PwHzPz8B8z8/AfM/PwHzPz8ADAAAAAwAAAAMwAAADMAAAAzAwAAMwMAADMDAAAzAwAAMwMAADMDAAAQAGAAGAAAABgABmAYAAYGGABmZgAAZgYYAGZmAABmBgAAZgYAAGYAEAAAABgAAAAZgAfgGYAHAZgAB+GAAYYBmAAH4YABhgGAAIYBgACGABAAcAAYAAAAGYAAABmAAA+YAHgPgAH4D5gAeA+AAfgPgAD4D4AA+ABgAAAAIAAAAAYAAAAGAAAAZAAAAAAAAABkAAAAAAAAAGAAAAAAAAAAMADAADAAAAAAgAzAAIAEjDAADMwAAMwMMAAMzAAAzAwAAAwMAAAMADAAAAAwAAAAAwAPwAMAB4MwAA/CAAAPAzAAD8IAAA8DAAAPAgAADwAwAPAAMAAAAAOAACADgAAPMAAwLgAA8A8wADAuAADwDwAAMA4AADAASAAAAAwAAABMAAAATAAAAMgAAAAAAAAAyAAAAAAAAADAAAAAAAAAAGABgAAgAAAAYYAZgGGAAYhgABmIAAAZiGAAGYgAABmIAAAJiACQCYBgAAAAJAAAAGYAH4BmAAeGYAAfgAAAH4ZgAB+AAAAfhgAAD4AAEA+AYAHgACQAAABnwABgZ8AADmAAAGgAAGAOYAAAaAAAYA4AAAAIAOAAABgAAAAYAAAAAAAAAAAAAAGQAAAAGAAAAZAAAAAYAAABgAAAAAAAAABAAyAAAgAAAEMgMyBDIAMAwAADIAAAMwDAAAMgAAAzAIAAAwAAMAMATAAgAAwAAABAID8AQCAHDMAADwgMAD8MwAAPCAwAPwyAAAMIADwDAEwDwAAOAAAAQ8AA4EPAAMzAAADoDAAAjMAAAOgMAACMgAAAyADAAMAwAAAAMAAAADAAAAAwAAADIAAAADAAAAMgAAAAMAAAAwAAAAAAAAAABAZAAAYAAAAAYGZgAGAGQYAABmAEAAYBgAAGYAQABgGAAABgAGQAYBgEQAAYAAAAGHB+ABhwBgmAAAYIGAAeCYAABggYAB4JgAAACAB8AAAcA4AAHgAAABmAAeAZgAHJgAAB6BwAAYmAAAHoHAABiYAAAOgAgADgYAAAACAAAABgAAAAYAAABkAAAABgAAAGQAAAAGAAAAYAAAAAAAAAAAwMgAAMAAAADMjMwAzIBMMAAATADAAMgwAABMAMAAyDAAAAAADMAAAwDIAAMAAAADD4/CAw+AQjAAAEIDAADAMAAAQgMAAMAwAAAAAA/AAAPAMAAD4AAAA9AAPgPQAD4wAAA+A8AAODAAAD4DwAA4MAAAAAAAAAAEAAAAAAAAAAQAAAAEAAAAzAAAAAQAAADMAAAABAAAAMgAAAAAAAAAAYGQAAGAAAABmZmYAZmAGGAAABgBgACYYAAAGAGAAJhgAAAAAAmAAAYBkAACAAAABh+fhgYfgAZkAAAGBgAAgGQAAAYGAACAYAAAAAAPgAAHwGAAA+AAAAfAQH4HwEB+ZAAAfgfAAHhkAAB+B8AAeGAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAJgAAAAAAAAAmAAAAAAAAACYAAAAAAAAAAMDIAADIAAAAxMzMAMTIDDAAAAwAwAAMMAAADADAAAwwAAAAAADAAAEAyAAACAAAAQfPwwEHyAMzAAADAQAAAjMAAAMBAAACMgAAAAADwAAB8DAAAPAAAAHwMD8B8DAfMwAAHwHwAD4zAAAfAfAAPjIAAAAAADAAAAAAAAAAAAAAAAAAgAAAAIwAAACAAAAADAAAAIAAAAAMAAAAAAAAAAGRkAAAmAAAAZGZmAGRmBghAAAYAZAAGCEAABgBkAAYIQAAAAABkAAAEYAAABgAAAATj4YAE4wGJgAABgAQAAYmAAAGABAABiYAAAAAA4AAAeBwAADgAAAB4HB+AeBwHicAAB4B4AB+JwAAHgHgAH4nAAAAAABwAAAAAAAAAAAAAAAAAYAAAAGYAAABgAAAABgAAAGAAAAAGAAAAAAAAAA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AAAAAAAMzIAAAADAAAzMwAAMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAIAAAAAAAwAMAAAADAAAAADDAwAAQwMAAAAACADDAwAAwwMAAAAAAAAAAAAAAAMAPAAAEDwAABAAMzMAADMzAAAAAAAAMzMAADMzAAEAAAgAgAAAAQADAAAAABAAAAAQAfMzAABzMwAAAAAIAfMzAAHzMwAAAAAAAAAAgAAABAAAAAAAAAAAAAAMzAAADMzAAAAAAAAMzAAADMwAAQAACACAAAABAAIAAYAAEAGAABABhhYAAIYWAAAAAAgBhhYAAYYWAAAAAAAAAAAAAAACAAAAAAAAAAAAAGZmAABmZmAAAAAAAGZmAABmZgABAAAIAIAAAAEAAgAHgAAQB4AAEAPmdgAA5nZgAAAACAPmdgAD5nYAAAAAAAAAAIAAAAGAAAAAAAAAAAAAGYmAABmJgAAAAAAAGYmAABmJgAEAAAAAAAAAAQAAAAMAABADAAAQAww8AAEMPDAAAAAQAww8AAMMPAAAgAAAAMAAwACAAMAAwAAAAMAAAADMzMAAzMzAAAAAAADMzMAAzMzAAYAADADAAMABgADAA8AAGAPAABgHzPzAAcz88AAAABgHzPzAB8z8wAAAAAAAAAAAAAADAAAwAAAAMAAAADMDAAAzAwAAAAAAADMDAAAzAwAAAAAEAAAAQAAAAGAAGAAAABgAAAYYaGACGGhgAAAAAAYYaGAGGGhgAYAABACAAIABgAGAAZgAAAGYAAABmYmAAZmJgAAAAAABmYmAAZmJgAGAAAgAgADAAYAB4AGYABgBmAAYD5n54AOZ+fgAAAAYD5n54A+Z+eAAAAAAAEAAAAAAAAAAZgAAAGYAAABmBgAAZgYAAAAAAABmBgAAZgYAAAAADAAgAMAAAADAADAADAAwAAwMMMDABDDAzAAAAAgMMMDADDDAwAEAAA4AIAAAAQABAAAyAAwAMgAMAzMDAAMzAwwAAAAIAzMDAAMzAwABAAAAACAA4AEAAfAAMgAQADIAEB8z8/AHM/PwAAAAMB8z8/AfM/PwAMAAAADAAAAAwAAAAMwAAADMAAAAzAwAAMwMAAAAAAAAzAwAAMwMAABAAAgAYACAAEAAmABgABgAYAAYGAABmAhgAZgAAAAYGAABmBgAAZgAQAAOAGAAAABAABgAZgAcAGYAHAYAAhgGZAYeAAAAGAYAAhgGAAIYAEAAAABgAOAAQADgAGYAAABmAAA+AAPgDmQH4AAAACA+AAPgPgAD4AGAAAAAgAAAAYAAAAAYAAAAGAAAAAAAAAGYAAAAAAAAAAAAAAAAAAAAwAADAMAAMADAADAAAgASAAIAEjAAATAAwAMyAAAAMDAAATAwAAEwAMAADwDAADAAwAA8AAwAHgAMAB4IAAA8DMgAPgAAADgIAAA8CAAAPADAAAAAwADAAMAAwAAOAAAADgAAOAABwAzIA8AAAABAOAABwDgAAcABIAAAADAAAAEgAAAAMAAAADAAAAAAAAADMAAAAAAAAAAAAAAAAAAAAYAABgCAAGABgABmAAYABgAGAAYgAABmAYAAZgAAAGAgAABmIAAAZgGAAA4AkABwAYAAfgAYAB4AGAAeAAAAfgmQAH4AAAB4AAAAfgAAAH4BgAABAJAAgAGAAAAAHwAAAB8AACAAAIAJkAGAAAAAACAAAIAgAACAAGAAAABgAAAAYAAAAAAAAAAAAAAAAAAABmAAAAAAAAAAAAAAAAAAAAEAAAyACADIAQAATAAMgAwADIAMAAAAzAMAAMwAAADIAAAAzAAAAMwBMAAMADAA+AEwAHwAAIAcAACAHCAAAPwDIAD8AAAA+CAAAPwgAAD8ATAAA4A4AAABMAADAA8AAwAPAAMgAAADAyAAAgAAAAAgAAADIAAAAwDAAAAAwAAAAMAAAAAAAAAAAAAAAAAAAAzAAAAAAAAAAAAAAAAAAAAAEAAJgBgAmAAQABmAAYAZgAGAGYAAAZmGAAAYAAAAmAAAAZmAAAGZgGAACABgAPgAYAA4AAHAOAABwDggAAH4BkAAeAAAAPggAAH4IAAB+ABwAAeAeAAAAHAAB4AGAAeABgAHoAAAB4ZAAAYAAAAAIAAAB6AAAAeBgAAAAIAAAAGAAAAAAAAAAAAAAAAAAAAJgAAAAAAAAAAAAAAAAAAAADAAAwAwADAAMAAzAAMgMwADIDMAAAMwDAAAMgAAATAAAAMwAAADMADAAADAwADwAMAAMIAD4HAAA+BwAAAD8AzAAHAAAAHwAAAD8AAAA/AA8AAPwPgADADwAA+ABAAPAAQADwAAAAgMwAAOAAAACAAAAAgAAAAIAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAABgAAYAYABkAGAABgAGYGYABmBmAAAGYAhAAGYAAABgAAAGYAAABmABgAABgIAA4AGAAAGAB+DgAAfg4AAAB+AJgABgAAAB4AAAB+AAAAfgAfAAD4D4ABwB8AAfgAAQHgAAEB4AAAAQCcAAHgAAABgAAAAQAAAAEAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAwAAMAMgAzADAAAwABMjMAATIzAAADMAAwABMAAAAyAAADMAAAAzAAQAAAwAIAMABAAADAAfJwAAHycAAAA/AAwAAQgAAAcAAAA/AAAAPwAHwAA8A8AA8AfAAHwAAMDwAADA8AAAAIAPAAD4AAAA4AAAAIAAAACAAAAAAwAAAAAAAAACAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAZAACECYAJgBkAAYAAGZmAABmZgAABmAAZmZGAAAAZgAABmAAAAZgAAQAAZAGACEABAABgADj4AAA4+AAAAPgAYfjwYAAAGAAAAPgAAAD4AB4AAOQOAAfAHgAB4AAHB4AABweAAAEEAHwHB+AAAAeAAAEEAAABBAAAAAAYAAAAAAAAABgAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAEwAADAMAAwATAAEIABMzAAATMwAAAzAAMDMjAAAAEwAAAzAAAAMwAAMAAMwDgADAAwAAyAAQ8AAAEPAAAADwAMDw4MAAABCAAADwAAAA8AAcAADMDAAPwBwAAcgADw8AAA8PAAADCAD8DwfAAAAPgAADCAAAAwgAAAAAMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAYAABgGAAYABgAAGAAGZgAABmYABgZgAGRmRgAAAAYAAAZgAAAGYAAHAACZB4ABgAcAAZgAAeAAAAHgAAeB4ACEYcGAAAABgAAB4AAAAeAAGAAAmQgAD4AYAAGYAA8eAAAPHgAYBxAA+B8HgAAAH4AABxAAAAcQAgAAAGQAAABCAAAAYAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAMAAAwDIAMAAwAADAABMwAAATMAATMwADMzMQgAAAMAAAMwAAAAMgCDwAAMQ+AAwIPAAEwAAPAAAADwAAHw8AADMPDIAAAAwAAA8AAAAPAAhAAADEAAA8CEAABMAAHPAAABzwAAD8gAPA/JyAAAB8AAA8gAAADOAAAAADMAAAAwAAAAMgAAAAAAAAAAAAAAAAAAADAAAAAgAAAAAAAAAABGQAAYYmAGEEZAABgAACYAAAAmAABmIAAmZiQYAAAGAAAGIAAAACYAh8AAGQPgAZCHwAAYAAGhAAAAoAAAYaAAB2GhmAAAAYAAAaAAAAAhAMAAABlgAAeQwAAAGAABnwAAAJ4AAB+QADgfnZgAAAeAAAeQAAAAHwAAAAAmAAAAYAAAAGYAAEAAAABAAAAAQAAAAEBgAAAAYAAAQAAAAEAAxMAAMEDADDDEwAAwAAAMAAAADAAADAAADAAAMAAABCAADAAAAAAMAAfAADMDwAMwB8AAMgADAwAAAAAAAAMAAA8AATAAAAMgAAMAAAAAAwDgAAAzcCAPMOAAADIAAz8AAAA8AAAfAAAwAAEwAAAHIAAPIAAAAD8AAAAADAAAAMAAAABMAADAgAAAwAAAAMAAAAAAyAAAAMAAAMAAAAAAgJGAACEZgBhgkYAAYAAAWEAAAFgAAABQABkAAGAAAABgABhAAAAAGEAXgAAmG4AGYBeAAGYABkZAAABEAAAGQAYfAABgAAAGYAAGQAYAAAZA4EAAJ2BgHmDgQABmAAZ+QAAAfAAABnAGIAAAYAAABmAAHkAGAAAeQAAAABgAAAGQAAAAGAABgYAAAIAAAAGAGAAAAZgAAAGAAAGAGAAAAYAzAABDMyAwwDMAAEIAAPDAAADwAAAw8AAzAADAAAAAwAAwgAAAAADAPwAATD8ADMA/AABMAAzMwAAAzAAACMwMPwAAyAAABMAADIAMAAAMwMDAAE9A4DzAwMAATgAM/MAAAPwAADj8DAAAAMgAAATAADyADIAADMAAAAAwAAADIAAAADAAAwMgAAAAAAABADAAAAEwAAADIAADADAAAAMgZkAAhmZgIYBmQIAGAAGBgAAAoAAAYAAEJgABgAAAAYAAYQAEQAABgH4AAJh+ABmAfgCAGAAZiZAAAJgAABgAGD4AAZgAAAGAABkAGEAAAZCBwACfAeA5gIHAgB4AGYmQAAC4AAB4ABwBgAGYAAABgAB5AByAAAGQAAAAYAAARkAAAABgAAZGYAAARAAABgBgAAACYAAABmAABgBgAAAGYAzAAMMMwMyADMDAQgAMhMAAAMwAAMwAwAzABMAAAATAAMwAwAAABMAwwAAzMOA8ADDAADIAPAQwAAA8AAD8ADAwwAQwAAAEIAD8ADAgAAQwPwAB8z8Aw4A/AcByAAOD8AAAwAAAAgDwPwAD8AAAA+AAAgDwIAAD8MAAAAxAAAAAwAAADAAAAAgAAAAAAAAACAAAAAgAAAAAAAAACMAAAAgZgAGGGYGZABmBgAYAGQGEAACYAAGYAYAZgAmAAAABgAGYAYAQAAGAYcAAZmHgeABhwGBmAHgAZAAAeAAB+ABgIeAIYAAAAGAB+ABgYAAAYH4AA+Z+AccAfgPAZgAHA+QAAMQAAAQB4D4AB+AAAAfgAAQB4HAAB+CAAAAZAAAAAIAAABgAAAAYAAAAAAAAABgAAAAYAAAAAAAAABiAAAAYMwADDDMjMgAzAzAMADIBDAAAMAADMAMAMzATCAAAAwADMAMAMAADCMPAAMxD4PAAw8DwzADwAMwAAPAAA/AAwAPwEMgAAADAA/AAwMAAAMj8AAfMfAPOAPwHwMwADgHMAADMAAAIA8A8AA/IAAAHwAAIA8D4AA/IAAAAMwAAAAAAAAAyAAAAMgAAAAAAAAAwAAAAMAAAACAAAAAwAAAAMGZmJhhmZiQAZmYmGABkABgAACQABmYmECZmJhgAAAYABmYmEGZmJhiH4aGZB+GgAIfhoZgB4ACYAACgAAfhoZAH4aGYAAABgAfhoZCH4aGY+B+fmXgfnAD4H5+YABwAmAAAnAAAH5+QOB+fmAAAB4AAH5+Q+B+fmAAAQGYAAEAAAABAZgAAAGYAAEAAAABAYAAAQGAAAABgAABAYAAAQGBMzAwwDMwIAEzMDDAAyAAwAAAMAAzMDCAMzAwwAAAEIAzMDCDMzAwwD8MDMw/DAAAPwwMwA8AAMgAAAAAPwwMgD8MDMAAAAyAPwwMgD8MDMHA/PzMwPzgAcD8/MAA4ADIAADwAAD8/IBA/PzAAAAcgAD8/IPA/PzAAAMDMAADAAAAAwMwAAABMAADAAAAAwMAAAMDAAAAAwAAAwMAAAMDIGZhYYRmYUAAZmFhgAZAAIAAAWAAZmFhgCZhYYAAAAGAZmFhgmZhYYB+GRmYfhkAAH4ZGYAeAACYAAEQAH4ZGYA+GRmAAAAZgH4ZGYB+GRmAgfn5nAH5wACB+fmAAcAAmAAB8AAB+fmAAfn5gAAAGYAB+fmDgfn5gAAGBmAABgAAAAYGYAAAAGAAAgAAAAYGAAAGBgAAAAYAAAYGAAAGBmBMw8MMDMOAAEzBwwAMgAAIAAPAAMzDwwAMw8MAAAADAMzDwwDMw8MAfDMzMDwzAAB8MTMAPAAAMAADMAD8MzMAHDMzAAAAEwD8MzMA/DMzIAPz8zwD84AAA/HzAAOAADgAA/AAA/PzAAPz8wAAABMAA/PzAQPz8yAADAzAAAwAAAAMDMAAAABAAAAAAAAMDAAADAwAAAAMgAAMDAAADAzAGYaGGBmGAAAZgIYAGQAAGAACgAGZhoYACYaGAAAABgGZhoYAmYaGADhmZmAYZgAAOGBmAHgAACAAAmAB+GZmAAhmZgAAAAYB+GZmAPhmZkAH5uZ8B+YAAAfg5gAHAAA4AALgAAfm5gAH5uYAAAAGAAfm5gAH5uZAABkYgAAZAAAAGBmAAAAAAAABEAAAGRkAABkYAAAAGYAAGRkAABkZgBMMDDADDAAAEwAMADIAABAAAAADMwwMAAMMDAAAAAwDMwwMADMMDAAQzMzAAMwAABDATADwAAAAAADAA/DMzAAAzMwAAAAMg/DMzABwzMyAD8zM/A/MAAAPwEwADgAAGAAAwAAPzMwAB8zMAAAADIAPzMwAD8zMgAAzMAAAMgAAADAzAAAAAAAAAzAAADMyAAAzMAAAABMAADMyAAAzMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAMwwMAAMMDAADDAwAAwwMIAMMDAAABAAAAwwMAAAAAAAAAAAAgAAEAHDMzAAAzMwAAMzMAADMzMAAzMwAAATAAADMzAAAAAAAAAAAAAAABAAPzMwAA8zMAAPMzAADzMzgA8zMAAAEwAAHzMwAAAAAAAAAAAAAAAAAADMyAAAzMgAAMzIAADMzAAAzMgAAAyAAADMwAAAAAAAAAAAAAAAAAGYYWAAGGFgABhhYAAYYWGAGGFgAAABAAAYYWAAAAAAAAAAAAIAAAABhmZkAAZmZAAGZmQABmZmAAZmZAAABgAABmZgAAAAAAAAAAAAAAAAAH5nZAAeZ2QAHmdkAB5nZ8AeZ2QAAAcAAD5nYAAAAAAAAAAAAAAAEAABmJgAAZiYAAGYmAABmJgAAZiYAAAYgAABmJgAAAAAAAAAAAMAAAABMMPCADDDwgAww8IAMMPDIDDDwgAAA4AAMMPAAAAAAAAAAAADAAAIAQzMzAAMzMwADMzMAAzMzCAMzMwAAAyAAAzMzAAAAAAAAAAAAAAACAD8z84APM/OADzPzgA8z8/APM/OAAAPgAB8z8wAAAAAAAAAAAAAABAAAzAwAAMwMAADMDAAAzAwAAMwMAAAEAAAAzAwAAAAAAAAAAACAAAAAGGGhgBhhoYAYYaGAGGGhmBhhoYAAAaAAGGGhgAAAAAAAAAAAgAAGAAZmJgAGZiYABmYmAAZmJhwGZiYAAAYgAAZmJgAAAAAAAAAAAEAABgB+Z+fAHmfnwB5n58AeZ+fgHmfnwAAH4AA+Z+eAAAAAAAAAAAAAAAAAAZgYAAGYGAABmBgAAZgYAAGYGAAAAAAAAZgYAAAAAAAAAAAAIAADADDDAyAwwwMgMMMDIDDDAzIwwwMgAAMAADDDAwAAAAAAAAAAAAAABAAMzAwgDMwMIAzMDCAMzAw+DMwMIAAEAAAMzAwAAAAAAAAAAADgAAcAfM/PwDzPz8A8z8/APM/PwDzPz8AAB8AAfM/PwAAAAAAAAAAAAAAAAAMwMAADMDAAAzAwAAMwMAADMDAAAAAgAAMwMAAAAAAAAAAAAGAABgBgAAZgYYAGYGAABmBhgAJmYQAGYAAGQABgAAZgAAAAAAAAAAAAAAAAGAAAcBmAAHAYAABwGYAAfhkAAHAAAEAAGAAIYAAAAAAAAAAA4AAHAHgAB4B5gAeAeAAHgHmAA4F5AAeAAAeAAPgAD4AAAAAAAAAAAAAAAAAEAAAABmAAAAQAAAAGYAAABgAAAAAAIAAAAAAAAAAAAAAAAADAAASAQAAAyEMAAMhAAADIQwAAzEIAAMgABMAAwAAEwAAAAAAAAAAAMAAAgDAAAPgzAAD4MAAA+DMAAPwyAAD4AADgACAAAPAAAAAAAAAAAPAABwBwAAEAcwABAHAAAwBzAAEDcgADAAAHIADgAAcAAAAAAAAAAAAAAAAADAAAAAzAAAAAAAAADMAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAgAABgAQAABgGAAAYAAABmAYAAJkEAAGYAAGAAIAAAZgAAAAAAAAAAGAAAYBkAAB4ZgAAeEAAAfhmAAD4ZAAB+AAB4AAAAAH4AAAAAAAAAADgAAYAZAAABGYAAARAAAAEZgAAB2QAAAQABiAAgAACAAAAAAAAAAAAEAAAABgAAAAZgAAAAAAAABmAAAAYAAAAAAAAAAAAAAAAgAAAAIAAAAgAAwAMAAASDAAAEgAAATIMAAAzDAABMgADIAAAAAMwAAAAAAAAAADIAAPATAAAEEwAABBAAAHwTAAAcEwAAfAAA8AAgAAD8ADAAAAAwAAAyAAEAEwAAA5MAAAOQAAADkwAAA9MAAAOAAQgAIAAAAwAwAAAAMAAADAAAAAwAAAAMwAAAAAAAAAzAAAAMAAAAAAAAAAAAAAAAQAAAAEAAAAYAAZAGAAABhgAAAYAAAJmGAAAJhgAAmYABmAAAAAGZgBgAAAAYAAAmAAHwBgAAAEYAAABAAAD4RgAACEYAAPhAAfAAIAAB+ABgAAAAYAAAJgAAAAYAAAHGAAABwAAAB8YAAAfGAAAHwAAIACAAAAeAeAAAAHgAABgAAAAZgAAAGYAAABAAAAAZgAAAGQAAAAAAAAAAAAAAAIAAAACAAAAMAAEwDAAAAAwAAAAAAAEwDAAAAwwAATAAATAAAAADMAAwAAAAMAAADAAB8AzAAAAMgAAAAAAB8AyAAADMAAHwAAHwAAAAA/AAwAAAAMAAAAwAAAgMwAAADIAAAAAAAAwMgAAPzAAADAAACAAAAAAIAPgAAAD4AAAzAAAAEwAAABMAAAAAAAAAEwAAABMAAAAAAAAAAAAAAAAAAAAAAAAAGAAAYBhgAAAYAAAAAAACYBgAAAYYAAJgAABgAAAABmAAYAAAAGAAABmAAeAZgAAAGYAAAAAAA+AZgAABmQAD4AAB4AAAAAfgAAAAAAAAAAAZgAAYGeAAABmAAAAAAAAYGYAAD5kAABgAABgAAAAAEABwAAAAcAAAJgAAAAYAAAAGAAAAAAAAAAYAAABGAAAAAAAAAAAAAAAAAAAAAAAAADDMzMwQzMzAEITMwAAABMAQgAAMEMzMwAAAyAAAAAzAAAAAAAAAAAAzD8/AEw/PwBMHz8AAAAfAEwAAAxMPz8AAAcgAAAAPwAAAAAAAAAAAM/AwPBPwMDATgDAwAAAAMBOAAA8T8DAwAAAwAAAAMCAAIAAAACAAAAwAAAAMAAAADAAAAAAAAAAMAAAAzAAAAAAAAAAAAAAAAAAAAAAAAAABmZmYAZmZmAGJmZgAAAmAAYmZmAGZmYAAAZgAAAAZgAAAAAAAAAAABh+PhgYfj4AGD4+AAAAPgAYPj4YGH4+AAAGIAAAAD4AAAAAAAAAAAAfgcH4H4HB4B4BweAAAAGAHwHAeB+BwYAAAcAAAAHBAAAAAAAAAAAAYAAAACAAAABgAAAAAAAAACAAAAZgAAAAAAAAAAAAAAAAAAAAAAAAAAzMzMAMzMzADEzMwAAATAAMjMzADMzMwAAEwAAAAMwAAAAAAAAAAAAw/DwwEPw8MDB8PDAAADwAEJw8MDD8PAAABCAAAAA8AAAAAAAAAAAAPwPD8B8Dw/A+A8PwAABDAB8DwPA/A8PAAAPAAAADwgAAAAAAAAAAAAAAAAwAAAAAQAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAZmZmGCZmZgBgZmYABkJgACYmZgBmZmYAAAYAAAAGYAAAAAAAAAAAAAfh4ZgH4eGBgeHhgAfB4AAHIeGAB+HhgAABAAAAAeAAAAAAAAAAAAB4Hx+YOB8fgfgfH4AIAxgAOB8HgHgfH4AAHwAAAB8QAAAAAAAAAAAAAAAAYAAAAGAAAABgAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAzMzDAMzMwwyMzMMADMwABMTMAwDMzMAAAMAAAADMAAAAAAAAAAAAAPw8MwD8PDMQnDwzADw8AADkPDMA/DwwAAAwAAAAPAAAAAAAAAAAAAMD8/MBA/PzHwPz8wAD8wAHA/MzAwPz8AAB8AAAAfIAAAAAAAAAAAAAAAAMwAAADAAAAAwAAAAAAAAADAAAAAwAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAYZmAAGAAmIAAmJiYYAAACGAAGAAAABgAAAAAAAAAAAAAAAAGAAAAAmAZgAJgAIaAAByGgGAAAAZgAAYAAAAGAAAAAAAAAAAAAAAAHgAAAAJh4AACYAB+YADgfnhgAAAOYAAeAAAAHgAAAAAAAAAAAAAAAAGAAAABmAAAAZgAAQAAAAEBmAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAQgAAAAMExAADAADAAATAAAMAAAADAABAAAAAQAAAAAAAAAAAAAAAADIAAAADIOQAAzAAMAAA4AADMAAAEwAAMAAAADAAAAAAAAAAAAAAAAByAAAAAycAAAMwAPIABwAAAzAAABMAAHAAAABwAAAAAAAAAAAAAAAADAAAAATAAAAEwAAMAAAAAADAAAAMwAAIAAAACAAAAAAAAAAAAAAAAAYAAAAGAYAAAhAABYABgAACEAAABgAAAAAAAAAAAAAAAAAAAAAAAABmAAAABmHgAAJgACQAAeAAAmAAAAZgAGAAAABgAAAAAAAAAAAAAAAAZgAAAAZmAAACcAAngAYAAAJwAAAGYABgAAAAYAAAAAAAAAAAAAAAABgAAAABgAAAAYAAGAAAAAABgAAACYAAEAAAABAAAAAAAAAAAAAAAAAMAAAABCMgAAAwAA8AAyAAADAAAAQgAAIAAAACAAAAAAAAAAAAAAAATAAAAATD4AAAwADMwAPgAADAAAAEwABAAAAAQAAAAAAAAAAAAAAAAEwEAAAE5AAAAPAAz8AEAAAA9AAABOAAQgAAAEIAAAAAAAAAAAAAAAAyAAAAAwAAAAMAAAAgAAAAAwAAAAMAADAAAAAwAAAAAAAAAAAAAAAAGAYAAABmYAAAYAAQAAZgAABmAAAAYAACAAAAAgAAAAAAACYAAAAAABgGAAABh+AAAYAAkAAH4AABhgAAAYAAAAAAAAAAAAAAAAAgAAAAAAAYAAAAAeAQAAHwAJAAABAAAfAAAAHgAAIAAAACAAAIAAAAHgAAAAAAZgAAAAYAAAACAABgAAAAAAYAAAAGAABgAAAAYAAAAAAAAAAAAAAAAEwAAAAEIMgAADAAzAAAyAAMMAAABCAARAAAAEQAAAwAAAAMAAAAAABCAwAAAyMIAAMwAMAAAwgAAzMAAAMgAEIAAABCAAAMAAAADgAAAAAAPgMAAAcj8AADMAA8AAPwAA8zAAAHIAAkAAAAJAAAEAAAADAAAAAAAAAEAAAAxAAAAMAAAAAEAAAAxAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAYAYAAAGGYAABgAJgAAZgAGGGAAABgAAAAAAAAAAAYAAAAGAAAAAAABgYAAAZmHAACYACEAAYcAAZmAAAGYAAGAAAABgAAHgAAAB4AAAAAAH4HgAAGZ+AAAmAAfAAH4AAeZ4AABmAARAAAAEQAACAAAAAAAAAAAAAAAAAAAYAAAAGQAAAAAAAAAZAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAMAMAAADDMgAAwAAwAAMyADDDAAAAwAACAAAAAgAAMgAAABIAAAAAAAwEAAAMxD4ABMAADAAEPgAMxAAADMAADgAAAA4AAD4AAAAeAAAAAAB8B8AADMfAAATAAPwAB8AAPMfAAAzAAEwAAABMAAAAAAAAAAAAAAAAAgAAAAMgAAADMAAAAAAAAAMwAAADIAAAAAAAAAAAAAAAAAAAAAAAAGAGZmJhhmZiYYAAYAAGZmJhhmZiYYAAAgAAAAIAAAQAAAAGAAAAAAAYAH4aGYB+GhmQABgAAH4aGZB+GhmAAAoAAAAKAAAcAAAADgAAAAAAeAeB+fmHgfn5kAD4AAeB+fmXgfn5gAAIAAAACAAAAAAAAAAAAAAAAAYAAAQGYAAEBmAABAAAAAQGYAAEBmAABAAAAAQAAAAAAAAAAAAAAABCBMzAwwDMwMMAAMAAAMzAwwTMwMMAAAAAAAAAAAAIAAAADAAAAAAAMgD8MDMg/DAzMAAwAAD8MDMg/DAzIAAQAAAAEAAACAAAAAwAAAAAAHIHA/PzIwPz8zAA8AADA/PzJwPz8yAAEgAAABIAAAAAAAACAAAAAAAMAAAMDMAADAzAAAwAAAAMDMAADAzAAAwAAAAMAAAAAAAAAAAAAAAABgGZhYYBmYWGEACEAAGZhYYBmYWGAAAEAAAABAAAAAAAAAAAAAAAAGYB+GRmYfhkZmAAZAAB+GRmQfhkZmAABAAAAAQAAAAAAAAAAAAAAABmBgfn5mAH5+ZwAOQAAAfn5kYH5+ZgAAYAAAAGAAAAAAAABgAAAAAAGAAAGBmAABgZgAAYAAAAGBmAABgZgAAYAAAAGAAAAAAAAAAAAAAAAAwDMw8MIDMPDDAADAAAMw8MAzMPDCAADgAAAA4AAAAAAAACAAAAAABMA/DMzMDwzMzAAMwAAPDMzIPwzMzAAAwAAAAMAAAAAAAAAAAAAAAATAAPz8zgD8/M8ADMAAAPz8yAD8/M4AAOAAAADgAAAAAAAAYAAAAAADIAADAzAAAwMwAAMAAAADAzAAAwMwAAMAAAADAAAAAAAAAAAAAAAAAYAGYaGEBmGhhgABgAAGYaGABmGhhAABoAAAAaAAAAAAAAAgAAAAAAGAHhmZmAYZmZgACYAABhmZkB4ZmZgAAYAAAAGAAAAAAAAAAAAAAAABgAH5uZwB+bmeAAmAAAH5uZAB+bmcAAGgAAABoAAAAAAAACAAAAAABmAABkZgAAZGYAAGQAAABkZgAAZGYAACQAAAAkAAAAAAAAAAAAAAAAMADMMDCADDAwwAAwAAAMMDAAzDAwgAAwAAAAMAAAAAAAAAAAAAAAADIAwzMzAAMzMwAAMAAAAzMyAMMzMwAAMgAAADIAAAAAAAACAAAAAAAyAD8zM4A/MzPAADAAAD8zMgA/MzOAADIAAAAyAAAAAAAAAgAAAAAATAAAzMwAAMzMAADMAAAAzMwAAMzMAABMAAAATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAADAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwMAAAAzAAAAMwAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAcDAAAAMwAAADMAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAxMAAAAwAAAAMAAAAAAAAAAAAAAAAAAAADIAAAAAAAAAAAAAAAAAAAEFAAABgAAAAAQAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAZGQAAAZAAAAAYAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAGR0AAAGQAAAAHAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAYCAAAAYAAAACIAAAAAAAAAAAAAAAAAAAAiAAAAAAAAAAAAAAAAAAADDwAAAwAAAAAPAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAwMAAAMwAAAAMwAAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAAAAAAMPAAADMAAAAD8AAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAMAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgoAAAYAAAAAGgAAAAAAAAAAAAAAAAAAABoAAAAAAAAAAAAAAAAAAAYCAAAGYAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAGDgAABmAAAAAeAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAACQEAAAGAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAMIAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAADMAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAzgAAAAHMAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAMDAAADAAAAAAMAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAABAAAGEAAAAAEYAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAQUAABmAAAAABYAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAEBAAAZwAAAAAngAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAGAgAABgAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAABDAAAAADMAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAMDAAATAAAAAA8AAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAADAwAAE8AAAAAD4AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAABgAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgAABgAAAAAGAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAwMAAAeAAAAAA+AAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAAwAAAAADIAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAwAAAAABCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAAAPgAAAAAPAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAABmAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAARgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAQAAH4AAAAADgAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMgAAAAATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEIAAAAAE4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMAAAAAAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAZgAAAAAAACZmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAD4AAAAAAAA+PgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAABAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADIAAAAAEwAAAAAAAAMzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAA8AAAAAAAAHDwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAQgAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAAAAAYAAAAAAAACZgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAeAAAAAAAAAh4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEYAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATAAAAAAMgAAAAAAABMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAHAAAAAAAAAQ8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAABOAAAAAAAAD8wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAACYAAAAAAAAmJgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAgAAAAAAAAIaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAHgAAAAAAAB+eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZgAAAAAWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAEYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEwAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAAAAABMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAgAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAGAAACYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAADgAAAmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABGAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMgAAAAATAAADIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAADwAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAABCAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYAAAAABgAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARgAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABMAAAAAAyAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAA8AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAM4AAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAJgAAAgAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAKAAAAGAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAACeAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMAAAAAAwAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwgAAAAEAAAADAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAABPAAAAwAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAABYAAAAAAAAAAAAAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAQAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAHgAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAA8AAAAIAAAAAAAAEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAMAAAACAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAADwAAAAgAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAADAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAaAAAACAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAGAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABkAAAABoAAAAIAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAMAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAwAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMAAAAzAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMwPxQ60DaMMkguBCnAKcglgCGIHUAdRBkACEAMg"
+};
+const ASSET = {}; for (const k of Object.keys(ASSET_B64)) ASSET[k] = b64ToBytes(ASSET_B64[k]);
+
+
+// SPACE_SC - Space Scroller (Browser-Port)
+const W = 320, H = 256, START_LINE = 0x10;
+const MESSAGE = "HALLO LEUTE !!! A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 \xff";
+const ASCII = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?:;'[],-./";
+const FONT_BYTES = ASSET.FONT;
+const FONT_PAL = [];
+for (let i = 0; i < 16; i++) {
+  FONT_PAL.push((FONT_BYTES[25600 + i * 2] << 8) | FONT_BYTES[25600 + i * 2 + 1]);
+}
+const COORDS = [0,1,2,3,4,8,9,11,12,14,16,18,20,22,24,26,28,31,33,36,39,42,45,48,51,54,57,61,64,68,72,76,80,84,88,92,96,101,105,110,115,120,125,130,135,140,145,151,156,162,168,174,180,186,192,198,204,211,217,224,231,238,245,252,3,10,17,25,32,40,48,56,64,72,80,88,96,105,113,122];
+const BAND_V = COORDS.map(c => (0x10 + c) & 0xff);
+const table = Array.from({ length: 80 }, () => new Uint16Array(31));
+
+let charCount = 31;
+let nextChar = 0;
+let glyphBase = -1;
+let glyphRow = 0;
+
+function loadGlyph(ch) {
+  const idx = ASCII.indexOf(ch);
+  if (idx < 0) { glyphBase = -1; return; }
+  const group = Math.floor(idx / 10), col = idx % 10;
+  glyphBase = group * 5120 + col * 4;
+  glyphRow = 0;
+}
+function searchChar() {
+  if (charCount !== 31) { charCount++; return; }
+  charCount = 0;
+  let ch = MESSAGE.charCodeAt(nextChar);
+  if (Number.isNaN(ch) || ch === 0xff) { nextChar = 0; ch = MESSAGE.charCodeAt(0); }
+  else nextChar++;
+  loadGlyph(String.fromCharCode(ch));
+  charCount++;
+}
+function giveColors() {
+  const out = new Uint16Array(31);
+  if (glyphBase >= 0) {
+    for (let x = 0; x < 31; x++) {
+      const bit = 0x80000000 >>> x;
+      let v = 0;
+      for (let p = 0; p < 4; p++) {
+        const off = glyphBase + p * 40 + glyphRow * 160;
+        const word = ((FONT_BYTES[off] << 24) | (FONT_BYTES[off + 1] << 16) | (FONT_BYTES[off + 2] << 8) | FONT_BYTES[off + 3]) >>> 0;
+        if (word & bit) v |= 1 << p;
+      }
+      out[x] = FONT_PAL[v] & 0xfff;
+    }
+    glyphRow++;
+    if (glyphRow >= 32) glyphRow = 0;
+  }
+  for (let i = 0; i < 79; i++) table[i].set(table[i + 1]);
+  table[79].set(out);
+}
+
+// Copper band positions: 80 bands with non-linear vertical spacing, wrapped at 256
+function buildBandMap() {
+  const arr = new Int16Array(312).fill(-1);
+  let band = 0, cur = -1;
+  for (let L = 0; L < 312; L++) {
+    while (band < 80 && BAND_V[band] === (L & 0xff)) { cur = band; band++; }
+    arr[L] = cur;
+  }
+  return arr;
+}
+const bandAtLine = buildBandMap();
+
+const canvas = document.getElementById('screen');
+const ctx = canvas.getContext('2d');
+const img = ctx.createImageData(W, H);
+const data = img.data;
+
+function renderFrame() {
+  for (let y = 0; y < H; y++) {
+    const L = START_LINE + y;
+    const b = bandAtLine[L & 0xff];
+    const out = y * W * 4;
+    if (b < 0) {
+      for (let x = 0; x < W; x++) {
+        const o = out + x * 4;
+        data[o] = data[o + 1] = data[o + 2] = 0; data[o + 3] = 255;
+      }
+      continue;
+    }
+    const cols = table[b];
+    for (let x = 0; x < W; x++) {
+      // self-created screen mask: 10 tiled 32px cells; colour index = glyph column
+      const p = x & 31;
+      const col = p < 31 ? cols[p] & 0xfff : 0;
+      const o = out + x * 4;
+      data[o] = PAL_CACHE[col * 3];
+      data[o + 1] = PAL_CACHE[col * 3 + 1];
+      data[o + 2] = PAL_CACHE[col * 3 + 2];
+      data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+const synth = new SynthEngine('space');
+const hint = document.getElementById('hint');
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now; acc += dt;
+  let steps = 0;
+  while (acc >= 20 && steps < 4) {
+    acc -= 20; steps++;
+    searchChar();
+    giveColors();
+  }
+  renderFrame();
+  requestAnimationFrame(frame);
+}
+function startAudio() { synth.ensure(); if (hint) hint.style.display = 'none'; }
+window.addEventListener('pointerdown', startAudio);
+window.addEventListener('keydown', startAudio);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
